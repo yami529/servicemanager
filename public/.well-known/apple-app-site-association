@@ -1,0 +1,15 @@
+{
+    "applinks": {
+        "apps": [],
+        "details": [
+            {
+                "appID": "9Y5VQ5X325.com.fdh.mobile.uat",
+                "paths": [ "/transfer", "/transfer/*" ]
+            },
+            {
+                "appID": "9Y5VQ5X325.com.fdh.mobile.qrpay",
+                "paths": [ "/transfer", "/transfer/*" ]
+            }
+        ]
+    }
+}

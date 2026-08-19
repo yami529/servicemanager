@@ -1,0 +1,11 @@
+# Host-mode cloudflared config
+# Run on macOS directly, bypassing Docker's network VM
+
+tunnel: 276c2c30-0731-408a-903a-e754fa7260cd
+credentials-file: ~/.cloudflared/276c2c30-0731-408a-903a-e754fa7260cd.json
+protocol: http2
+no-autoupdate: true
+ingress:
+  - hostname: sm.kamstar.tech
+    service: http://localhost:3000
+  - service: http_status:404

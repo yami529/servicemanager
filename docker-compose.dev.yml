@@ -1,0 +1,52 @@
+version: '3.8'
+
+# Development override - use with: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  # Next.js Admin Panel in development mode
+  adminpanel:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: service_manager_adminpanel
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+      - ./backups:/app/backups
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: "postgresql://postgres:${POSTGRES_PASSWORD:-Z761HPjTU6li}@host.docker.internal:55432/${POSTGRES_DB:-fdh_service_manager}"
+      JWT_SECRET: "${JWT_SECRET:-change-this-to-a-secure-random-string-in-production}"
+      JWT_EXPIRES_IN: "${JWT_EXPIRES_IN:-24h}"
+      BACKUP_DIR: "/app/backups"
+      MINIO_ENDPOINT: "host.docker.internal"
+      MINIO_PORT: "9000"
+      MINIO_USE_SSL: "false"
+      MINIO_ACCESS_KEY: "${MINIO_ACCESS_KEY:-minioadmin}"
+      MINIO_SECRET_KEY: "${MINIO_SECRET_KEY:-Z761HPjTU6li}"
+      MINIO_BUCKET_NAME: "${MINIO_BUCKET_NAME:-backups}"
+      # T24 Configuration
+      T24_BASE_URL: "${T24_BASE_URL}"
+      T24_USERNAME: "${T24_USERNAME}"
+      T24_PASSWORD: "${T24_PASSWORD}"
+      # Background services
+      BALANCE_SYNC_INTERVAL: "${BALANCE_SYNC_INTERVAL:-300000}"
+      ACCOUNT_DISCOVERY_INTERVAL: "${ACCOUNT_DISCOVERY_INTERVAL:-86400000}"
+      ACCOUNT_DISCOVERY_BATCH_SIZE: "${ACCOUNT_DISCOVERY_BATCH_SIZE:-50}"
+      # Email Configuration - route to MailHog in dev
+      SMTP_HOST: "mailhog"
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      SMTP_FROM: "${SMTP_FROM:-dev@localhost}"
+      # MongoDB Audit Logging
+      MONGO_URI: "mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-audit_secure_password}@mongodb:27017/${MONGO_DATABASE:-audit_logs}?authSource=admin"
+      AUDIT_LOG_BUFFER_SIZE: "${AUDIT_LOG_BUFFER_SIZE:-100}"
+      AUDIT_LOG_FLUSH_INTERVAL: "${AUDIT_LOG_FLUSH_INTERVAL:-5000}"
+    command: sh -c "npm install && npx prisma generate && npm run dev"
+    networks:
+      - service_manager_network

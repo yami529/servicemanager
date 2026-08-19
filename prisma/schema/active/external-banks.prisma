@@ -1,0 +1,12 @@
+model ExternalBank {
+  id              String           @id @default(cuid())
+  name            String
+  code            String           @unique // Sort Code
+  institutionCode String?
+  type            ExternalBankType @default(BANK)
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+
+  beneficiaries   Beneficiary[]
+  @@map("external_banks")
+}

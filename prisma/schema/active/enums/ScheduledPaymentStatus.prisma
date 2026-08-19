@@ -1,0 +1,7 @@
+enum ScheduledPaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}

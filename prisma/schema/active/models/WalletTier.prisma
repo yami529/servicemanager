@@ -1,0 +1,43 @@
+model WalletTier {
+  id Int @id @default(autoincrement())
+
+  name      String  @db.Text
+  position  Int
+  isDefault Boolean @default(false) @map("is_default")
+
+  allowSelfRegistration Boolean @default(false) @map("allow_self_registration")
+  allowSelfUpgradeTo    Boolean @default(false) @map("allow_self_upgrade_to")
+
+  minimumBalance Decimal @default(0) @map("minimum_balance") @db.Decimal(15, 2)
+  maximumBalance Decimal @map("maximum_balance") @db.Decimal(15, 2)
+
+  minTransactionAmount    Decimal @map("min_transaction_amount") @db.Decimal(15, 2)
+  maxTransactionAmount    Decimal @map("max_transaction_amount") @db.Decimal(15, 2)
+  dailyTransactionLimit   Decimal @map("daily_transaction_limit") @db.Decimal(15, 2)
+  monthlyTransactionLimit Decimal @map("monthly_transaction_limit") @db.Decimal(15, 2)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  kycRecords          MobileUserKYC[]
+  extraRequirements   WalletTierExtraRequirement[]
+
+  @@unique([position])
+  @@index([isDefault])
+  @@map("fdh_wallet_tiers")
+}
+
+model WalletTierExtraRequirement {
+  id           Int    @id @default(autoincrement())
+  walletTierId Int    @map("wallet_tier_id")
+  formId       String @map("form_id")
+  position     Int
+
+  walletTier WalletTier @relation(fields: [walletTierId], references: [id], onDelete: Cascade)
+  form       Form       @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@unique([walletTierId, formId])
+  @@index([walletTierId])
+  @@index([formId])
+  @@map("fdh_wallet_tier_extra_requirements")
+}

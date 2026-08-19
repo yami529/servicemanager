@@ -1,0 +1,46 @@
+model CardlessWithdrawal {
+  id        String @id @default(cuid())
+  reference String @unique @db.VarChar(30) // e.g. CW-20240115-A1B2C
+
+  // Initiating user
+  mobileUserId  Int    @map("mobile_user_id")
+  accountNumber String @map("account_number") @db.VarChar(50)
+
+  // Amount
+  amount   Decimal @db.Decimal(19, 4)
+  currency String  @default("MWK") @db.VarChar(3)
+
+  // Security: 6-digit PIN stored as bcrypt hash, never in plaintext
+  pinHash String @map("pin_hash") @db.Text
+
+  // Lifecycle
+  status  CardlessWithdrawalStatus  @default(PENDING)
+  channel CardlessWithdrawalChannel @default(ATM)
+
+  expiresAt DateTime @map("expires_at")
+
+  // Claim details (set when ATM/Agent/Branch validates the PIN)
+  claimedAt DateTime? @map("claimed_at")
+  claimedBy String?   @map("claimed_by") @db.Text // ATM terminal ID, agent code, branch code
+
+  // Fund hold reference (T24 transaction reference for the suspense account hold)
+  holdReference String? @map("hold_reference") @db.Text
+
+  // Cancellation
+  cancelledAt DateTime? @map("cancelled_at")
+  cancelledBy String?   @map("cancelled_by") @db.Text // "SYSTEM", "USER:{id}", "ADMIN:{id}"
+  notes       String?   @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  mobileUser MobileUser @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@index([mobileUserId])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([reference])
+  @@index([createdAt])
+  @@map("cardless_withdrawals")
+}

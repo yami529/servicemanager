@@ -1,0 +1,11 @@
+model Language {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  isSystem  Boolean  @default(false) @map("is_system")
+  isDefault Boolean  @default(false) @map("is_default")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("languages")
+}

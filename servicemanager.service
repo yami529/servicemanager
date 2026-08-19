@@ -1,0 +1,22 @@
+[Unit]
+Description=Service Manager Next.js Application
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+WorkingDirectory=/home/admin/servicemanager
+Environment=NODE_ENV=production
+Environment=PATH=/home/admin/.nvm/versions/node/v25.8.1/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/home/admin/servicemanager/.env
+ExecStart=/home/admin/.nvm/versions/node/v25.8.1/bin/npm start
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=servicemanager
+
+[Install]
+WantedBy=multi-user.target

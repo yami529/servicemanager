@@ -1,0 +1,6 @@
+enum CardlessWithdrawalStatus {
+  PENDING
+  CLAIMED
+  EXPIRED
+  CANCELLED
+}

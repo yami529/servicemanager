@@ -1,0 +1,16 @@
+export const databaseConnectionDialog = {
+  newTitle: "New database connection",
+  editTitle: "Edit database connection",
+  description: "Configure how the administration panel connects to an external database.",
+  nameLabel: "Name",
+  engineLabel: "Engine",
+  hostLabel: "Host",
+  portLabel: "Port",
+  databaseLabel: "Database",
+  usernameLabel: "User name",
+  passwordLabel: "Password",
+  cancel: "Cancel",
+  save: "Save",
+  update: "Update",
+  saving: "Saving...",
+}

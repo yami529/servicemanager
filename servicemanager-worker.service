@@ -1,0 +1,22 @@
+[Unit]
+Description=Service Manager Background Worker
+After=network.target servicemanager.service
+Wants=network.target
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+WorkingDirectory=/home/admin/servicemanager
+Environment=NODE_ENV=production
+Environment=PATH=/home/admin/.nvm/versions/node/v25.8.1/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/home/admin/servicemanager/.env
+ExecStart=/home/admin/.nvm/versions/node/v25.8.1/bin/node /home/admin/servicemanager/node_modules/.bin/tsx /home/admin/servicemanager/scripts/start-worker.ts
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=servicemanager-worker
+
+[Install]
+WantedBy=multi-user.target

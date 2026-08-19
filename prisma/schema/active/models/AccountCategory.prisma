@@ -1,0 +1,12 @@
+model AccountCategory {
+  id              Int      @id @default(autoincrement())
+  category        String   @unique @db.Text
+  displayToMobile Boolean  @default(true) @map("display_to_mobile")
+  dailyLimit      Decimal  @default(0) @map("daily_limit") @db.Decimal(15, 2)
+  weeklyLimit     Decimal  @default(0) @map("weekly_limit") @db.Decimal(15, 2)
+  monthlyLimit    Decimal  @default(0) @map("monthly_limit") @db.Decimal(15, 2)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("fdh_account_categories")
+}

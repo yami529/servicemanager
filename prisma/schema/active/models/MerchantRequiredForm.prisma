@@ -1,0 +1,14 @@
+model MerchantRequiredForm {
+  id         Int    @id @default(autoincrement())
+  merchantId String @map("merchant_id")
+  formId     String @map("form_id")
+  position   Int
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  form     Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@unique([merchantId, formId])
+  @@index([merchantId])
+  @@index([formId])
+  @@map("merchant_required_forms")
+}

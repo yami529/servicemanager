@@ -1,0 +1,25 @@
+model Biller {
+  id                     String  @id @default(cuid())
+  name                   String  @unique
+  slug                   String  @unique
+  displayName            String? @map("display_name")
+  description            String? @db.Text
+  suspenseAccount        String  @map("suspense_account")
+  baseUrl                String  @map("base_url")
+  currency               String  @default("MWK") @db.VarChar(3)
+  username               String?
+  password               String?
+  config                 Json?   // features, validationRules, supportedCurrencies, etc.
+  reserveTransactionType String? @map("reserve_transaction_type") @db.VarChar(20)
+  reserveCommissionType  String? @map("reserve_commission_type") @db.VarChar(20)
+  reserveCommissionCode  String? @map("reserve_commission_code") @db.Text
+
+  transactions BillerTransaction[]
+  endpoints    BillerEndpoint[]
+  providers    Provider[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("billers")
+}

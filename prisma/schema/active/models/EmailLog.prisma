@@ -1,0 +1,16 @@
+model EmailLog {
+  id           Int       @id @default(autoincrement())
+  to           String
+  subject      String
+  status       String    @default("ready")
+  sentAt       DateTime? @map("sent_at")
+  details      Json?     // Provider response and metadata
+  attemptCount Int       @default(0) @map("attempt_count")
+
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("email_logs")
+}

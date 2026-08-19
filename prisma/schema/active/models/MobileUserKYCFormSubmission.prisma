@@ -1,0 +1,17 @@
+model MobileUserKYCFormSubmission {
+  id              Int      @id @default(autoincrement())
+  mobileUserKYCId Int      @map("mobile_user_kyc_id")
+  formId          String   @map("form_id")
+  responses       Json
+  formUpdatedAt   DateTime @map("form_updated_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  mobileUserKYC MobileUserKYC @relation(fields: [mobileUserKYCId], references: [id], onDelete: Cascade)
+  form          Form          @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@unique([mobileUserKYCId, formId])
+  @@index([mobileUserKYCId])
+  @@index([formId])
+  @@map("fdh_mobile_user_kyc_form_submissions")
+}

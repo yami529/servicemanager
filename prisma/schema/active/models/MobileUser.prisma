@@ -1,0 +1,69 @@
+model MobileUser {
+  id      Int               @id @default(autoincrement())
+  context MobileUserContext
+
+  // Login identifiers (only some are used depending on context)
+  username    String? @unique @db.Text
+  phoneNumber String? @db.Text
+
+  // Core banking linkage
+  customerNumber String? @db.Text
+
+  // Secrets (storage/validation rules depend on context)
+  passwordHash String? @db.Text
+  secretHash   String? @map("secret") @db.Text
+
+  smsNotifications   Boolean @default(true) @map("sms_notifications")
+  emailNotifications Boolean @default(true) @map("email_notifications")
+  pushNotifications  Boolean @default(true) @map("push_notifications")
+  allowMultiSession  Boolean @default(false) @map("allow_multi_session")
+
+  isActive  Boolean  @default(true)
+  isBlocked   Boolean  @default(false) @map("is_blocked")
+  blockedAt   DateTime? @map("blocked_at")
+  blockedBy   Int?     @map("blocked_by")
+  blockReason String?  @db.Text @map("block_reason")
+  failedLoginAttempts Int @default(0) @map("failed_login_attempts")
+  lockedAt    DateTime? @map("locked_at")
+  onboardedBy Int?     @map("onboarded_by")
+  registeredAtBranchId String? @map("registered_at_branch_id") @db.VarChar(50)
+  createdBy    String? @map("created_by") @db.Text
+  authorisedBy String? @map("authorised_by") @db.Text
+  isDeregistered Boolean  @default(false) @map("is_deregistered")
+  deregisteredAt DateTime? @map("deregistered_at")
+  deregisteredBy String?  @db.Text @map("deregistered_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  beneficiaries        Beneficiary[]
+  devices              MobileDevice[]
+  accounts             MobileUserAccount[]
+  loginAttempts        DeviceLoginAttempt[]
+  profile              MobileUserProfile?
+  sessions             DeviceSession[]
+  registrationRequests RequestedRegistration[]
+  alertSettings        AccountAlertSettings[]
+  alerts               AccountAlert[]
+  suspiciousActivities SuspiciousActivityLog[]
+  checkbookRequests    CheckbookRequest[]
+  notifications        PushNotification[]
+  kyc                  MobileUserKYC?
+  onboardedByAdmin     AdminWebUser?                @relation("OnboardedUsers", fields: [onboardedBy], references: [id])
+  registeredAtBranch   BranchLocation?              @relation("RegisteredAtBranch", fields: [registeredAtBranchId], references: [id])
+  
+  // Transaction relationships
+  initiatedTransactions      FdhTransaction[] @relation("InitiatedBy")
+  tickets                    SupportTicket[]
+  scheduledPayments          ScheduledPayment[]
+  subscriptions              Subscription[]
+  cardlessWithdrawals        CardlessWithdrawal[]
+  passwordHistory            MobileUserPasswordHistory[]
+
+  @@index([username, phoneNumber, context])
+  @@index([phoneNumber])
+  @@index([customerNumber])
+  @@index([registeredAtBranchId])
+  @@index([createdAt, isActive, registeredAtBranchId])
+  @@map("fdh_mobile_users")
+}

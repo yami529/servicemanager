@@ -1,0 +1,15 @@
+model MerchantGlobalRequirement {
+  id         Int    @id @default(autoincrement())
+  formId     String @map("form_id")
+  position   Int
+  isRequired Boolean @default(true) @map("is_required")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@unique([formId])
+  @@index([formId])
+  @@map("merchant_global_requirements")
+}

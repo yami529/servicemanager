@@ -1,0 +1,16 @@
+export const databaseConnectionDialog = {
+  newTitle: "Nova conexão de base de dados",
+  editTitle: "Editar conexão de base de dados",
+  description: "Configure como o painel de administração se liga a uma base de dados externa.",
+  nameLabel: "Nome",
+  engineLabel: "Motor",
+  hostLabel: "Servidor",
+  portLabel: "Porta",
+  databaseLabel: "Base de dados",
+  usernameLabel: "Nome de utilizador",
+  passwordLabel: "Palavra-passe",
+  cancel: "Cancelar",
+  save: "Guardar",
+  update: "Atualizar",
+  saving: "A guardar...",
+}

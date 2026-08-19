@@ -1,0 +1,11 @@
+model NotificationChannelConfig {
+  id               String           @id @default(cuid())
+  notificationType NotificationType @unique @map("notification_type")
+  pushEnabled      Boolean          @default(true) @map("push_enabled")
+  smsEnabled       Boolean          @default(true) @map("sms_enabled")
+  emailEnabled     Boolean          @default(true) @map("email_enabled")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  @@map("fdh_notification_channel_configs")
+}

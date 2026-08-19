@@ -1,0 +1,31 @@
+# GitHub Copilot Setup Steps
+# This file defines the setup steps for the Copilot coding agent environment
+
+name: Service Manager Setup
+
+steps:
+  - name: Install Dependencies
+    run: npm install
+    description: Install all Node.js dependencies from package.json
+
+  - name: Generate Prisma Client
+    run: npm run prisma:generate
+    description: Merge Prisma schema files and generate Prisma client
+
+  - name: Verify Build
+    run: npm run build
+    description: Build the Next.js application to verify everything compiles
+
+  - name: Run Linter
+    run: npm run lint
+    description: Run ESLint to check code quality and standards
+
+# Optional: Database setup (requires PostgreSQL running)
+# - name: Setup Database
+#   run: npm run db:push
+#   description: Push Prisma schema to database
+
+# Optional: Generate documentation
+# - name: Generate Documentation
+#   run: npm run docs:generate
+#   description: Generate TypeDoc API documentation

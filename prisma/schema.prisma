@@ -1,0 +1,1960 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Bill {
+  id              String   @id @default(uuid())
+  name            String
+  slug            String   @unique
+  suspenseAccount String
+  baseUrl         String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ExternalBank {
+  id              String           @id @default(cuid())
+  name            String
+  code            String           @unique
+  institutionCode String?
+  type            ExternalBankType @default(BANK)
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  beneficiaries   Beneficiary[]
+
+  @@map("external_banks")
+}
+
+model AccountAlert {
+  id                   Int                     @id @default(autoincrement())
+  mobileUserId         Int                     @map("mobile_user_id")
+  accountNumber        String?                 @map("account_number") @db.VarChar(20)
+  alertType            AlertType               @map("alert_type")
+  alertData            Json                    @map("alert_data")
+  status               AlertStatus             @default(PENDING)
+  channelsSent         NotificationChannel[]   @default([]) @map("channels_sent")
+  sentAt               DateTime?               @map("sent_at")
+  deliveryStatus       Json?                   @map("delivery_status")
+  acknowledgedAt       DateTime?               @map("acknowledged_at")
+  userAction           UserAction?             @map("user_action")
+  triggeredAt          DateTime                @default(now()) @map("triggered_at")
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+  mobileUser           MobileUser              @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+  suspiciousActivities SuspiciousActivityLog[]
+
+  @@index([mobileUserId])
+  @@index([accountNumber])
+  @@index([alertType])
+  @@index([status])
+  @@index([triggeredAt])
+  @@map("account_alerts")
+}
+
+model AccountAlertSettings {
+  id                          Int                     @id @default(autoincrement())
+  mobileUserId                Int                     @map("mobile_user_id")
+  accountNumber               String                  @map("account_number") @db.VarChar(20)
+  lowBalanceEnabled           Boolean                 @default(true) @map("low_balance_enabled")
+  lowBalanceThreshold         Decimal?                @map("low_balance_threshold") @db.Decimal(19, 4)
+  lowBalanceChannels          NotificationChannel[]   @default([PUSH]) @map("low_balance_channels")
+  largeTransactionEnabled     Boolean                 @default(true) @map("large_transaction_enabled")
+  largeTransactionThreshold   Decimal?                @map("large_transaction_threshold") @db.Decimal(19, 4)
+  largeTransactionChannels    NotificationChannel[]   @default([PUSH, SMS]) @map("large_transaction_channels")
+  largeTransactionDebitOnly   Boolean                 @default(true) @map("large_transaction_debit_only")
+  alertUnusualLocation        Boolean                 @default(true) @map("alert_unusual_location")
+  alertMultipleFailedAttempts Boolean                 @default(true) @map("alert_multiple_failed_attempts")
+  alertNewDeviceTransaction   Boolean                 @default(true) @map("alert_new_device_transaction")
+  suspiciousActivityChannels  NotificationChannel[]   @default([PUSH, SMS, EMAIL]) @map("suspicious_activity_channels")
+  paymentDueEnabled           Boolean                 @default(true) @map("payment_due_enabled")
+  paymentDueChannels          NotificationChannel[]   @default([PUSH, SMS]) @map("payment_due_channels")
+  paymentReminderInterval     PaymentReminderInterval @default(ONE_DAY) @map("payment_reminder_interval")
+  loginAlertMode              LoginAlertMode          @default(NEW_DEVICE) @map("login_alert_mode")
+  loginAlertChannels          NotificationChannel[]   @default([PUSH, EMAIL]) @map("login_alert_channels")
+  quietHoursEnabled           Boolean                 @default(false) @map("quiet_hours_enabled")
+  quietHoursStart             DateTime?               @map("quiet_hours_start") @db.Time(6)
+  quietHoursEnd               DateTime?               @map("quiet_hours_end") @db.Time(6)
+  createdAt                   DateTime                @default(now()) @map("created_at")
+  updatedAt                   DateTime                @updatedAt @map("updated_at")
+  mobileUser                  MobileUser              @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@unique([mobileUserId, accountNumber])
+  @@index([mobileUserId])
+  @@index([accountNumber])
+  @@map("account_alert_settings")
+}
+
+model AccountCategory {
+  id              Int      @id @default(autoincrement())
+  category        String   @unique
+  categoryName    String?  @map("category_name")
+  displayToMobile Boolean  @default(true) @map("display_to_mobile")
+  dailyLimit      Decimal  @default(0) @map("daily_limit") @db.Decimal(15, 2)
+  weeklyLimit     Decimal  @default(0) @map("weekly_limit") @db.Decimal(15, 2)
+  monthlyLimit    Decimal  @default(0) @map("monthly_limit") @db.Decimal(15, 2)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("fdh_account_categories")
+}
+
+model AdminWebPasskey {
+  id                String       @id @default(cuid())
+  userId            Int          @map("user_id")
+  credentialId      String       @unique @map("credential_id")
+  publicKey         String       @map("public_key")
+  counter           BigInt       @default(0)
+  deviceName        String?      @map("device_name")
+  transports        String[]     @default([])
+  backupEligible    Boolean      @default(false) @map("backup_eligible")
+  backupState       Boolean      @default(false) @map("backup_state")
+  attestationFormat String?      @map("attestation_format")
+  aaguid            String?
+  lastUsedAt        DateTime?    @map("last_used_at")
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+  user              AdminWebUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("admin_web_passkeys")
+}
+
+model AdminWebPasswordHistory {
+  id           Int          @id @default(autoincrement())
+  userId       Int          @map("user_id")
+  passwordHash String
+  createdAt    DateTime     @default(now()) @map("created_at")
+  user         AdminWebUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("admin_web_password_history")
+}
+
+model AdminWebPasswordResetToken {
+  id        Int          @id @default(autoincrement())
+  token     String       @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  userId    Int          @map("user_id")
+  createdAt DateTime     @default(now()) @map("created_at")
+  user      AdminWebUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_web_password_reset_tokens")
+}
+
+model AdminWebUser {
+  id                     Int                          @id @default(autoincrement())
+  email                  String                       @unique
+  passwordHash           String
+  name                   String?
+  isActive               Boolean                      @default(true)
+  roleId                 Int?                         @map("role_id")
+  passwordChangedAt      DateTime?                    @map("password_changed_at")
+  failedLoginAttempts    Int                          @default(0) @map("failed_login_attempts")
+  lockedAt               DateTime?                    @map("locked_at")
+  createdAt              DateTime                     @default(now()) @map("created_at")
+  updatedAt              DateTime                     @updatedAt @map("updated_at")
+  passkeys               AdminWebPasskey[]
+  passwordHistory        AdminWebPasswordHistory[]
+  resetTokens            AdminWebPasswordResetToken[]
+  role                   Role?                        @relation(fields: [roleId], references: [id])
+  approvedCheckbooks     CheckbookRequest[]
+  onboardedUsers         MobileUser[]                 @relation("OnboardedUsers")
+  processedRegistrations RequestedRegistration[]
+  branches               BranchLocation[]             @relation("AdminBranches")
+
+  @@index([name])
+  @@map("admin_web_users")
+}
+
+model AppBanner {
+  id        Int           @id @default(autoincrement())
+  filename  String
+  url       String
+  context   BannerContext
+  isActive  Boolean       @default(true) @map("is_active")
+  sortOrder Int           @default(0) @map("sort_order")
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@index([context, isActive])
+  @@map("app_banners")
+}
+
+model AppScreen {
+  id        String            @id @default(cuid())
+  name      String
+  context   MobileUserContext
+  icon      String
+  order     Int               @default(0)
+  isActive  Boolean           @default(true) @map("is_active")
+  isTesting Boolean           @default(false) @map("is_testing")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+  pages     AppScreenPage[]
+
+  @@unique([context, name])
+  @@index([context])
+  @@index([order])
+  @@index([isActive])
+  @@map("app_screens")
+}
+
+model AppScreenPage {
+  id        String                  @id @default(cuid())
+  name      String
+  icon      String
+  order     Int                     @default(0)
+  isActive  Boolean                 @default(true) @map("is_active")
+  isTesting Boolean                 @default(false) @map("is_testing")
+  screenId  String                  @map("screen_id")
+  createdAt DateTime                @default(now()) @map("created_at")
+  updatedAt DateTime                @updatedAt @map("updated_at")
+  workflows AppScreenPageWorkflow[]
+  screen    AppScreen               @relation(fields: [screenId], references: [id], onDelete: Cascade)
+
+  @@unique([screenId, name])
+  @@index([screenId])
+  @@index([order])
+  @@index([isActive])
+  @@map("app_screen_pages")
+}
+
+model AppScreenPageWorkflow {
+  id             String        @id @default(cuid())
+  pageId         String        @map("page_id")
+  workflowId     String        @map("workflow_id")
+  order          Int           @default(0)
+  isActive       Boolean       @default(true) @map("is_active")
+  configOverride Json?         @map("config_override")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  page           AppScreenPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  workflow       Workflow      @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, workflowId])
+  @@index([pageId])
+  @@index([workflowId])
+  @@index([order])
+  @@map("app_screen_page_workflows")
+}
+
+model BackgroundJob {
+  id          String    @id @default(uuid())
+  type        String
+  payload     Json
+  status      JobStatus @default(PENDING)
+  priority    Int       @default(0)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  lastError   String?
+  runAt       DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  @@index([status, runAt])
+  @@index([type, status])
+}
+
+model BackupSchedule {
+  id          Int       @id
+  enabled     Boolean   @default(false)
+  time        String    @default("02:00") @db.VarChar(5)
+  timeZone    String    @default("UTC") @map("time_zone")
+  isRunning   Boolean   @default(false) @map("is_running")
+  lastRunAt   DateTime? @map("last_run_at")
+  lastRunDate String?   @map("last_run_date") @db.VarChar(10)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("backup_schedule")
+}
+
+model Beneficiary {
+  id               Int               @id @default(autoincrement())
+  userId           Int               @map("user_id")
+  name             String
+  beneficiaryType  String            @map("beneficiary_type")
+  accountNumber    String?           @map("account_number")
+  externalBankType ExternalBankType? @map("external_bank_type")
+  externalBankId   String?           @map("external_bank_id")
+  description      String?
+  isActive         Boolean           @default(true) @map("is_active")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  externalBank     ExternalBank?     @relation(fields: [externalBankId], references: [id])
+  user             MobileUser        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, accountNumber, beneficiaryType], name: "unique_user_beneficiary")
+  @@index([userId])
+  @@index([beneficiaryType])
+  @@map("fdh_beneficiaries")
+}
+
+model Biller {
+  id                     String              @id @default(cuid())
+  name                   String              @unique
+  slug                   String              @unique
+  displayName            String?             @map("display_name")
+  description            String?
+  suspenseAccount        String              @map("suspense_account")
+  baseUrl                String              @map("base_url")
+  currency               String              @default("MWK") @db.VarChar(3)
+  username               String?
+  password               String?
+  config                 Json?
+  reserveTransactionType String?             @map("reserve_transaction_type") @db.VarChar(20)
+  reserveCommissionType  String?             @map("reserve_commission_type") @db.VarChar(20)
+  reserveCommissionCode  String?             @map("reserve_commission_code")
+  createdAt              DateTime            @default(now()) @map("created_at")
+  updatedAt              DateTime            @updatedAt @map("updated_at")
+  endpoints              BillerEndpoint[]
+  transactions           BillerTransaction[]
+  providers              Provider[]
+
+  @@map("billers")
+}
+
+model BillerEndpoint {
+  id                 String             @id @default(cuid())
+  billerId           String             @map("biller_id")
+  name               String
+  endpointType       BillerEndpointType @default(OTHER) @map("endpoint_type")
+  method             String             @default("POST") @db.VarChar(10)
+  path               String
+  description        String?
+  contentType        String?            @map("content_type")
+  bodyTemplate       String?            @map("body_template")
+  queryParams        Json?              @map("query_params")
+  responseParserType String             @default("JSON") @map("response_parser_type")
+  responseMapping    Json?              @map("response_mapping")
+  reserveAmount      Boolean            @default(false) @map("reserve_amount")
+  isActive           Boolean            @default(true) @map("is_active")
+  encodePath         Boolean            @default(false) @map("encode_path")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+  biller             Biller             @relation(fields: [billerId], references: [id], onDelete: Cascade)
+  providers          Provider[]
+
+  @@unique([billerId, endpointType])
+  @@map("biller_endpoints")
+}
+
+model BillerTransaction {
+  id                    String                  @id @default(cuid())
+  billerId              String?                 @map("biller_id")
+  billerType            String?                 @map("biller_type")
+  billerName            String?                 @map("biller_name")
+  ourTransactionId      String                  @unique @map("our_transaction_id") @db.VarChar(50)
+  externalTransactionId String?                 @map("external_transaction_id")
+  transactionType       BillerTransactionType   @map("transaction_type")
+  accountNumber         String                  @map("account_number")
+  accountType           String?                 @map("account_type") @db.VarChar(20)
+  customerAccountName   String?                 @map("customer_account_name")
+  creditAccount         String?                 @map("credit_account") @db.VarChar(20)
+  creditAccountType     String?                 @map("credit_account_type") @db.VarChar(20)
+  debitAccount          String?                 @map("debit_account") @db.VarChar(20)
+  debitAccountType      String?                 @map("debit_account_type") @db.VarChar(20)
+  amount                Decimal                 @db.Decimal(18, 2)
+  currency              String                  @default("MWK") @db.VarChar(3)
+  status                BillerTransactionStatus
+  apiEndpoint           String?                 @map("api_endpoint")
+  requestPayload        Json?                   @map("request_payload")
+  responsePayload       Json?                   @map("response_payload")
+  errorMessage          String?                 @map("error_message")
+  errorCode             String?                 @map("error_code") @db.VarChar(50)
+  bundleId              String?                 @map("bundle_id") @db.VarChar(50)
+  invoiceNumber         String?                 @map("invoice_number") @db.VarChar(100)
+  meterNumber           String?                 @map("meter_number") @db.VarChar(50)
+  metadata              Json?
+  workflowExecutionId   String?                 @map("workflow_execution_id") @db.VarChar(100)
+  processedAt           DateTime?               @map("processed_at")
+  completedAt           DateTime?               @map("completed_at")
+  createdAt             DateTime                @default(now()) @map("created_at")
+  updatedAt             DateTime                @updatedAt @map("updated_at")
+  initiatedBy           String?                 @map("initiated_by")
+  biller                Biller?                 @relation(fields: [billerId], references: [id])
+
+  @@index([billerId])
+  @@index([status])
+  @@index([ourTransactionId])
+  @@index([workflowExecutionId, status])
+  @@index([accountNumber])
+  @@index([createdAt])
+  @@map("biller_transactions")
+}
+
+model BranchLocation {
+  id              String             @id @default(cuid())
+  branchCode      String?            @unique @map("branch_code") @db.VarChar(20)
+  name            String
+  type            BranchLocationType @default(BRANCH)
+  latitude        Float
+  longitude       Float
+  address         String?
+  isActive        Boolean            @default(true) @map("is_active")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+  registeredUsers MobileUser[]       @relation("RegisteredAtBranch")
+  admins          AdminWebUser[]     @relation("AdminBranches")
+
+  @@index([isActive])
+  @@map("branch_locations")
+}
+
+model CardlessWithdrawal {
+  id            String                    @id @default(cuid())
+  reference     String                    @unique @db.VarChar(30)
+  mobileUserId  Int                       @map("mobile_user_id")
+  accountNumber String                    @map("account_number") @db.VarChar(50)
+  amount        Decimal                   @db.Decimal(19, 4)
+  currency      String                    @default("MWK") @db.VarChar(3)
+  pinHash       String                    @map("pin_hash")
+  status        CardlessWithdrawalStatus  @default(PENDING)
+  channel       CardlessWithdrawalChannel @default(ATM)
+  expiresAt     DateTime                  @map("expires_at")
+  claimedAt     DateTime?                 @map("claimed_at")
+  claimedBy     String?                   @map("claimed_by")
+  holdReference String?                   @map("hold_reference")
+  cancelledAt   DateTime?                 @map("cancelled_at")
+  cancelledBy   String?                   @map("cancelled_by")
+  notes         String?
+  createdAt     DateTime                  @default(now()) @map("created_at")
+  updatedAt     DateTime                  @updatedAt @map("updated_at")
+  mobileUser    MobileUser                @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@index([mobileUserId])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([reference])
+  @@index([createdAt])
+  @@map("cardless_withdrawals")
+}
+
+model CheckbookRequest {
+  id                 Int                    @id @default(autoincrement())
+  mobileUserId       Int                    @map("mobile_user_id")
+  accountNumber      String                 @map("account_number")
+  numberOfCheckbooks Int                    @default(1) @map("number_of_checkbooks")
+  collectionPoint    String                 @map("collection_point")
+  status             CheckbookRequestStatus @default(PENDING)
+  requestedAt        DateTime               @default(now()) @map("requested_at")
+  approvedAt         DateTime?              @map("approved_at")
+  approvedBy         Int?                   @map("approved_by")
+  readyAt            DateTime?              @map("ready_at")
+  collectedAt        DateTime?              @map("collected_at")
+  cancelledAt        DateTime?              @map("cancelled_at")
+  rejectedAt         DateTime?              @map("rejected_at")
+  notes              String?
+  rejectionReason    String?                @map("rejection_reason")
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+  approvedByUser     AdminWebUser?          @relation(fields: [approvedBy], references: [id])
+  mobileUser         MobileUser             @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@index([mobileUserId])
+  @@index([accountNumber])
+  @@index([status])
+  @@index([requestedAt])
+  @@map("checkbook_requests")
+}
+
+model ContactInformation {
+  id             Int      @id @default(autoincrement())
+  supportPhone   String   @map("support_phone")
+  supportEmail   String   @map("support_email")
+  whatsappNumber String?  @map("whatsapp_number")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  updatedBy      Int?     @map("updated_by")
+
+  @@map("contact_information")
+}
+
+model CoreBankingConnection {
+  id              Int                   @id @default(autoincrement())
+  name            String
+  username        String
+  password        String
+  baseUrl         String
+  authType        CoreBankingAuthType   @default(BASIC)
+  token           String?
+  isActive        Boolean               @default(true)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  lastTestedAt    DateTime?
+  lastTestOk      Boolean?
+  lastTestMessage String?
+  endpoints       CoreBankingEndpoint[]
+}
+
+model CoreBankingEndpoint {
+  id           Int                   @id @default(autoincrement())
+  connectionId Int
+  name         String
+  method       String                @default("POST")
+  path         String
+  bodyTemplate String?
+  isActive     Boolean               @default(true)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  connection   CoreBankingConnection @relation(fields: [connectionId], references: [id])
+}
+
+model DatabaseConnection {
+  id              Int         @id @default(autoincrement())
+  name            String
+  engine          String
+  host            String
+  port            Int
+  database        String
+  username        String
+  password        String
+  options         Json?
+  isReadOnly      Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  lastTestedAt    DateTime?
+  lastTestOk      Boolean?
+  lastTestMessage String?
+  migrations      Migration[]
+}
+
+model DeviceLoginAttempt {
+  id                String        @id @default(cuid())
+  mobileUserId      Int?          @map("mobile_user_id")
+  username          String?
+  context           String?
+  deviceId          String?       @map("device_id")
+  deviceName        String?       @map("device_name")
+  deviceModel       String?       @map("device_model")
+  deviceOs          String?       @map("device_os")
+  ipAddress         String?       @map("ip_address")
+  location          String?
+  attemptType       AttemptType   @map("attempt_type")
+  status            AttemptStatus
+  failureReason     String?       @map("failure_reason")
+  otpCode           String?       @map("otp_code")
+  otpSentTo         String?       @map("otp_sent_to")
+  otpSentAt         DateTime?     @map("otp_sent_at")
+  otpExpiresAt      DateTime?     @map("otp_expires_at")
+  otpVerifiedAt     DateTime?     @map("otp_verified_at")
+  otpAttempts       Int           @default(0) @map("otp_attempts")
+  verificationToken String?       @unique @map("verification_token")
+  attemptedAt       DateTime      @default(now()) @map("attempted_at")
+  mobileUser        MobileUser?   @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@index([mobileUserId])
+  @@index([deviceId])
+  @@index([verificationToken])
+  @@index([attemptedAt])
+  @@index([username])
+  @@map("fdh_device_login_attempts")
+}
+
+model DeviceSession {
+  id             String     @id @default(cuid())
+  deviceId       String     @map("device_id")
+  mobileUserId   Int        @map("mobile_user_id")
+  tokenHash      String     @unique
+  sessionId      String     @unique @map("session_id")
+  isActive       Boolean    @default(true) @map("is_active")
+  expiresAt      DateTime   @map("expires_at")
+  lastActivityAt DateTime   @default(now()) @map("last_activity_at")
+  ipAddress      String?    @map("ip_address")
+  userAgent      String?    @map("user_agent")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  revokedAt      DateTime?  @map("revoked_at")
+  revokedReason  String?    @map("revoked_reason")
+  mobileUser     MobileUser @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([mobileUserId])
+  @@index([tokenHash])
+  @@index([sessionId])
+  @@index([isActive])
+  @@map("fdh_device_sessions")
+}
+
+model EmailLog {
+  id           Int       @id @default(autoincrement())
+  to           String
+  subject      String
+  status       String    @default("ready")
+  sentAt       DateTime? @map("sent_at")
+  details      Json?
+  attemptCount Int       @default(0) @map("attempt_count")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("email_logs")
+}
+
+model ExchangeRate {
+  id               String   @id @default(cuid())
+  currency         String   @unique @db.VarChar(3)
+  name             String
+  buying           Decimal  @db.Decimal(19, 6)
+  selling          Decimal  @db.Decimal(19, 6)
+  smallNoteBuying  Decimal  @map("small_note_buying") @db.Decimal(19, 6)
+  smallNoteSelling Decimal  @map("small_note_selling") @db.Decimal(19, 6)
+  isActive         Boolean  @default(true) @map("is_active")
+  effectiveDate    DateTime @default(now()) @map("effective_date")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([currency])
+  @@index([isActive])
+  @@map("exchange_rates")
+}
+
+model FAQ {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String?
+  isActive  Boolean  @default(true) @map("is_active")
+  order     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@index([category])
+  @@map("faqs")
+}
+
+model FdhTransaction {
+  id                  String                        @id @default(cuid())
+  reference           String                        @unique @db.VarChar(100)
+  type                TransactionType
+  source              TransactionSource             @default(API)
+  status              TransactionStatus             @default(PENDING)
+  transferType        TransferType?                 @map("transfer_type")
+  transferContext     MobileUserContext?            @map("transfer_context")
+  amount              Decimal                       @db.Decimal(19, 4)
+  currency            String                        @default("MWK") @db.VarChar(3)
+  fromAccountNumber   String?                       @map("from_account_number") @db.VarChar(50)
+  toAccountNumber     String?                       @map("to_account_number") @db.VarChar(50)
+  toBankCode          String?                       @map("to_bank_code") @db.VarChar(50)
+  toBankName          String?                       @map("to_bank_name") @db.VarChar(255)
+  description         String
+  t24Reference        String?                       @unique @map("t24_reference") @db.VarChar(100)
+  t24Response         Json?                         @map("t24_response")
+  t24RequestBody      Json?                         @map("t24_request_body")
+  retryCount          Int                           @default(0) @map("retry_count")
+  maxRetries          Int                           @default(3) @map("max_retries")
+  nextRetryAt         DateTime?                     @map("next_retry_at")
+  lastRetryAt         DateTime?                     @map("last_retry_at")
+  errorMessage        String?                       @map("error_message")
+  errorCode           String?                       @map("error_code") @db.VarChar(50)
+  isReversal          Boolean                       @default(false) @map("is_reversal")
+  originalTxnId       String?                       @unique @map("original_txn_id")
+  reversalReason      String?                       @map("reversal_reason")
+  createdAt           DateTime                      @default(now()) @map("created_at")
+  updatedAt           DateTime                      @updatedAt @map("updated_at")
+  completedAt         DateTime?                     @map("completed_at")
+  initiatedByUserId   Int?                          @map("initiated_by_user_id")
+  workflowExecutionId String?                       @map("workflow_execution_id") @db.VarChar(100)
+  statusHistory       FdhTransactionStatusHistory[]
+  initiatedBy         MobileUser?                   @relation("InitiatedBy", fields: [initiatedByUserId], references: [id])
+  originalTxn         FdhTransaction?               @relation("Reversal", fields: [originalTxnId], references: [id])
+  reversalTxn         FdhTransaction?               @relation("Reversal")
+
+  @@index([status, nextRetryAt])
+  @@index([status, type])
+  @@index([transferType])
+  @@index([transferContext])
+  @@index([reference])
+  @@index([fromAccountNumber, createdAt(sort: Desc)])
+  @@index([toAccountNumber, createdAt(sort: Desc)])
+  @@index([t24Reference])
+  @@index([workflowExecutionId, status])
+  @@index([createdAt])
+  @@index([createdAt, source, status, type])
+  @@map("fdh_transactions")
+}
+
+model FdhTransactionStatusHistory {
+  id            String            @id @default(cuid())
+  transactionId String            @map("transaction_id")
+  fromStatus    TransactionStatus @map("from_status")
+  toStatus      TransactionStatus @map("to_status")
+  reason        String?
+  retryNumber   Int?              @map("retry_number")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  transaction   FdhTransaction    @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@index([transactionId])
+  @@index([toStatus, createdAt])
+  @@map("fdh_transaction_status_history")
+}
+
+model Form {
+  id                         String                        @id @default(cuid())
+  name                       String
+  description                String?
+  category                   String?
+  schema                     Json
+  isActive                   Boolean                       @default(true) @map("is_active")
+  createdBy                  Int                           @map("created_by")
+  version                    Int                           @default(1)
+  createdAt                  DateTime                      @default(now()) @map("created_at")
+  updatedAt                  DateTime                      @updatedAt @map("updated_at")
+  kycFormSubmissions         MobileUserKYCFormSubmission[]
+  requiredByTiers            WalletTierExtraRequirement[]
+  merchantGlobalRequirements MerchantGlobalRequirement?
+  merchantSubmissions        MerchantKYCFormSubmission[]
+  merchantRequirements       MerchantRequiredForm[]
+
+  @@index([isActive])
+  @@index([category])
+  @@map("forms")
+}
+
+model Language {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  isSystem  Boolean  @default(false) @map("is_system")
+  isDefault Boolean  @default(false) @map("is_default")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("languages")
+}
+
+model Merchant {
+  id                   String                 @id @default(cuid())
+  name                 String
+  description          String?
+  paymentAccountNumber String?                @map("payment_account_number")
+  customerNumber       String                 @unique @map("customer_number")
+  isActive             Boolean                @default(true) @map("is_active")
+  createdAt            DateTime               @default(now()) @map("created_at")
+  updatedAt            DateTime               @updatedAt @map("updated_at")
+  accounts             MerchantAccount[]
+  kyc                  MerchantKYC?
+  requiredForms        MerchantRequiredForm[]
+
+  @@index([isActive])
+  @@map("merchants")
+}
+
+model MerchantAccount {
+  id            Int      @id @default(autoincrement())
+  merchantId    String   @map("merchant_id")
+  accountNumber String   @map("account_number")
+  accountName   String?  @map("account_name")
+  accountType   String?  @map("account_type")
+  currency      String   @default("MWK")
+  isPrimary     Boolean  @default(false) @map("is_primary")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  merchant      Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@unique([merchantId, accountNumber])
+  @@index([merchantId])
+  @@map("merchant_accounts")
+}
+
+model MerchantGlobalRequirement {
+  id         Int      @id @default(autoincrement())
+  formId     String   @unique @map("form_id")
+  position   Int
+  isRequired Boolean  @default(true) @map("is_required")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  form       Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId])
+  @@map("merchant_global_requirements")
+}
+
+model MerchantKYC {
+  id                 Int                         @id @default(autoincrement())
+  merchantId         String                      @unique @map("merchant_id")
+  idNumber           String?                     @map("id_number")
+  dateOfRegistration DateTime?                   @map("date_of_registration") @db.Date
+  idImage            String?                     @map("id_image")
+  kycComplete        Boolean                     @default(false) @map("kyc_complete")
+  kycVerifiedAt      DateTime?                   @map("kyc_verified_at")
+  createdAt          DateTime                    @default(now()) @map("created_at")
+  updatedAt          DateTime                    @updatedAt @map("updated_at")
+  merchant           Merchant                    @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  formSubmissions    MerchantKYCFormSubmission[]
+
+  @@index([merchantId])
+  @@map("merchant_kyc")
+}
+
+model MerchantKYCFormSubmission {
+  id            Int         @id @default(autoincrement())
+  merchantKycId Int         @map("merchant_kyc_id")
+  formId        String      @map("form_id")
+  responses     Json
+  formUpdatedAt DateTime    @map("form_updated_at")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+  form          Form        @relation(fields: [formId], references: [id], onDelete: Cascade)
+  merchantKyc   MerchantKYC @relation(fields: [merchantKycId], references: [id], onDelete: Cascade)
+
+  @@unique([merchantKycId, formId])
+  @@index([merchantKycId])
+  @@index([formId])
+  @@map("merchant_kyc_form_submissions")
+}
+
+model MerchantRequiredForm {
+  id         Int      @id @default(autoincrement())
+  merchantId String   @map("merchant_id")
+  formId     String   @map("form_id")
+  position   Int
+  form       Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@unique([merchantId, formId])
+  @@index([merchantId])
+  @@index([formId])
+  @@map("merchant_required_forms")
+}
+
+model Migration {
+  id                  Int                @id @default(autoincrement())
+  name                String
+  description         String?
+  sourceConnectionId  Int
+  sourceQuery         String
+  targetTable         String
+  targetInsertQuery   String
+  status              MigrationStatus    @default(PENDING)
+  lastRunAt           DateTime?
+  lastRunSuccess      Boolean?
+  lastRunMessage      String?
+  lastRunRowsAffected Int?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  isRecurring         Boolean            @default(false) @map("is_recurring")
+  cronExpression      String?            @map("cron_expression")
+  nextRunAt           DateTime?          @map("next_run_at")
+  sourceConnection    DatabaseConnection @relation(fields: [sourceConnectionId], references: [id], onDelete: Cascade)
+
+  @@map("fdh_migrations")
+}
+
+model MobileDevice {
+  id                   String     @id @default(cuid())
+  mobileUserId         Int        @map("mobile_user_id")
+  name                 String?
+  model                String?
+  os                   String?
+  deviceId             String
+  credentialId         String?    @unique
+  publicKey            String?
+  counter              BigInt?    @default(0)
+  transports           String[]   @default([])
+  verifiedVia          String?    @map("verified_via")
+  verificationIp       String?    @map("verification_ip")
+  verificationLocation String?    @map("verification_location")
+  fcmToken             String?    @map("fcm_token")
+  fcmTokenUpdatedAt    DateTime?  @map("fcm_token_updated_at")
+  pushEnabled          Boolean    @default(true) @map("push_enabled")
+  isActive             Boolean    @default(true) @map("is_active")
+  isDenied             Boolean    @default(false) @map("is_denied")
+  deniedAt             DateTime?  @map("denied_at")
+  isPrimary            Boolean    @default(false) @map("is_primary")
+  lastUsedAt           DateTime?  @map("last_used_at")
+  loginCount           Int        @default(0) @map("login_count")
+  lastLoginIp          String?    @map("last_login_ip")
+  createdAt            DateTime   @default(now()) @map("created_at")
+  updatedAt            DateTime   @updatedAt @map("updated_at")
+  user                 MobileUser @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@unique([mobileUserId, deviceId])
+  @@index([mobileUserId])
+  @@index([fcmToken])
+  @@map("mobile_devices")
+}
+
+model MobileUser {
+  id                    Int                         @id @default(autoincrement())
+  context               MobileUserContext
+  username              String?                     @unique
+  phoneNumber           String?                     @unique(map: "unique_wallet_phone", where: raw("(context = 'WALLET'::\"MobileUserContext\")"))
+  customerNumber        String?
+  passwordHash          String?
+  secretHash            String?                     @map("secret")
+  smsNotifications      Boolean                     @default(true) @map("sms_notifications")
+  emailNotifications    Boolean                     @default(true) @map("email_notifications")
+  pushNotifications     Boolean                     @default(true) @map("push_notifications")
+  allowMultiSession     Boolean                     @default(false) @map("allow_multi_session")
+  isActive              Boolean                     @default(true)
+  isBlocked             Boolean                     @default(false) @map("is_blocked")
+  blockedAt             DateTime?                   @map("blocked_at")
+  blockedBy             Int?                        @map("blocked_by")
+  blockReason           String?                     @map("block_reason")
+  failedLoginAttempts   Int                         @default(0) @map("failed_login_attempts")
+  lockedAt              DateTime?                   @map("locked_at")
+  onboardedBy           Int?                        @map("onboarded_by")
+  registeredAtBranchId  String?                     @map("registered_at_branch_id") @db.VarChar(50)
+  createdBy             String?                     @map("created_by")
+  authorisedBy          String?                     @map("authorised_by")
+  isDeregistered        Boolean                     @default(false) @map("is_deregistered")
+  deregisteredAt        DateTime?                   @map("deregistered_at")
+  deregisteredBy        String?                     @map("deregistered_by")
+  createdAt             DateTime                    @default(now()) @map("created_at")
+  updatedAt             DateTime                    @updatedAt @map("updated_at")
+  alertSettings         AccountAlertSettings[]
+  alerts                AccountAlert[]
+  cardlessWithdrawals   CardlessWithdrawal[]
+  checkbookRequests     CheckbookRequest[]
+  beneficiaries         Beneficiary[]
+  loginAttempts         DeviceLoginAttempt[]
+  sessions              DeviceSession[]
+  accounts              MobileUserAccount[]
+  kyc                   MobileUserKYC?
+  profile               MobileUserProfile?
+  onboardedByAdmin      AdminWebUser?               @relation("OnboardedUsers", fields: [onboardedBy], references: [id])
+  registeredAtBranch    BranchLocation?             @relation("RegisteredAtBranch", fields: [registeredAtBranchId], references: [id])
+  notifications         PushNotification[]
+  initiatedTransactions FdhTransaction[]            @relation("InitiatedBy")
+  devices               MobileDevice[]
+  passwordHistory       MobileUserPasswordHistory[]
+  registrationRequests  RequestedRegistration[]
+  scheduledPayments     ScheduledPayment[]
+  subscriptions         Subscription[]
+  tickets               SupportTicket[]
+  suspiciousActivities  SuspiciousActivityLog[]
+
+  @@index([username, phoneNumber, context])
+  @@index([phoneNumber])
+  @@index([customerNumber])
+  @@index([registeredAtBranchId])
+  @@index([createdAt, isActive, registeredAtBranchId])
+  @@map("fdh_mobile_users")
+}
+
+model MobileUserAccount {
+  id                  Int               @id @default(autoincrement())
+  mobileUserId        Int               @map("mobile_user_id")
+  context             MobileUserContext @default(MOBILE_BANKING)
+  accountNumber       String            @map("account_number")
+  accountName         String?           @map("account_name")
+  accountType         String?           @map("account_type")
+  currency            String            @default("MWK")
+  categoryId          String?           @map("category_id")
+  categoryName        String?           @map("category_name")
+  accountStatus       String?           @map("account_status")
+  holderName          String?           @map("holder_name")
+  nickName            String?           @map("nick_name")
+  onlineLimit         String?           @map("online_limit")
+  openingDate         String?           @map("opening_date")
+  nib                 String?
+  nuit                String?
+  nuib                String?
+  swiftCode           String?           @map("swift_code")
+  balance             Decimal?          @db.Decimal(15, 2)
+  workingBalance      Decimal?          @map("working_balance") @db.Decimal(15, 2)
+  availableBalance    Decimal?          @map("available_balance") @db.Decimal(15, 2)
+  clearedBalance      Decimal?          @map("cleared_balance") @db.Decimal(15, 2)
+  frozen              Boolean           @default(false)
+  locked              Boolean           @default(false)
+  blocked             Boolean           @default(false)
+  lastTransactionDate DateTime?         @map("last_transaction_date")
+  isPrimary           Boolean           @default(false) @map("is_primary")
+  isActive            Boolean           @default(true) @map("is_active")
+  isHidden            Boolean           @default(false) @map("is_hidden")
+  qrPayload           String?           @map("qr_payload")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  mobileUser          MobileUser        @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@unique([mobileUserId, accountNumber, context])
+  @@index([mobileUserId])
+  @@index([context])
+  @@map("fdh_mobile_user_accounts")
+}
+
+model MobileUserKYC {
+  id                 Int                           @id @default(autoincrement())
+  mobileUserId       Int                           @unique @map("mobile_user_id")
+  walletTierId       Int?                          @map("wallet_tier_id")
+  dateOfBirth        DateTime?                     @map("date_of_birth") @db.Date
+  occupation         String?
+  employerName       String?                       @map("employer_name")
+  sourceOfFunds      String?                       @map("source_of_funds")
+  idNumber           String?                       @map("id_number")
+  idImage            String?                       @map("id_image")
+  kycComplete        Boolean                       @default(false) @map("kyc_complete")
+  kycVerifiedAt      DateTime?                     @map("kyc_verified_at")
+  nrbValidation      Boolean?                      @map("nrb_validation")
+  nrbResponseCode    Int?                          @map("nrb_response_code")
+  nrbResponseMessage String?                       @map("nrb_response_message")
+  nrbStatus          String?                       @map("nrb_status")
+  nrbStatusReason    String?                       @map("nrb_status_reason")
+  createdAt          DateTime                      @default(now()) @map("created_at")
+  updatedAt          DateTime                      @updatedAt @map("updated_at")
+  mobileUser         MobileUser                    @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+  walletTier         WalletTier?                   @relation(fields: [walletTierId], references: [id])
+  formSubmissions    MobileUserKYCFormSubmission[]
+
+  @@index([mobileUserId])
+  @@index([walletTierId])
+  @@map("fdh_mobile_user_kyc")
+}
+
+model MobileUserKYCFormSubmission {
+  id              Int           @id @default(autoincrement())
+  mobileUserKYCId Int           @map("mobile_user_kyc_id")
+  formId          String        @map("form_id")
+  responses       Json
+  formUpdatedAt   DateTime      @map("form_updated_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  form            Form          @relation(fields: [formId], references: [id], onDelete: Cascade)
+  mobileUserKYC   MobileUserKYC @relation(fields: [mobileUserKYCId], references: [id], onDelete: Cascade)
+
+  @@unique([mobileUserKYCId, formId])
+  @@index([mobileUserKYCId])
+  @@index([formId])
+  @@map("fdh_mobile_user_kyc_form_submissions")
+}
+
+model MobileUserPasswordHistory {
+  id           Int        @id @default(autoincrement())
+  userId       Int        @map("user_id")
+  passwordHash String
+  createdAt    DateTime   @default(now()) @map("created_at")
+  user         MobileUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("mobile_user_password_history")
+}
+
+model MobileUserProfile {
+  id              Int        @id @default(autoincrement())
+  mobileUserId    Int        @unique @map("mobile_user_id")
+  firstName       String?    @map("first_name")
+  lastName        String?    @map("last_name")
+  email           String?
+  phone           String?
+  secondaryPhone  String?    @map("secondary_phone")
+  address         String?
+  city            String?
+  country         String?
+  zip             String?
+  profileImageUrl String?    @map("profile_image_url")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+  mobileUser      MobileUser @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@map("fdh_mobile_user_profiles")
+}
+
+model NotificationChannelConfig {
+  id               String           @id @default(cuid())
+  notificationType NotificationType @unique @map("notification_type")
+  pushEnabled      Boolean          @default(true) @map("push_enabled")
+  smsEnabled       Boolean          @default(true) @map("sms_enabled")
+  emailEnabled     Boolean          @default(true) @map("email_enabled")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  @@map("fdh_notification_channel_configs")
+}
+
+model Permission {
+  id          Int              @id @default(autoincrement())
+  resource    String
+  action      String
+  description String?
+  createdAt   DateTime         @default(now()) @map("created_at")
+  roles       RolePermission[]
+
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+model Provider {
+  id             String           @id @default(cuid())
+  region         String
+  mno            String
+  displayName    String           @map("display_name")
+  hasAirtimeApi  Boolean          @default(false) @map("has_airtime_api")
+  billerId       String?          @map("biller_id")
+  postEndpointId String?          @map("post_endpoint_id")
+  isActive       Boolean          @default(true) @map("is_active")
+  sortOrder      Int              @default(0) @map("sort_order")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+  prefixes       ProviderPrefix[]
+  biller         Biller?          @relation(fields: [billerId], references: [id])
+  postEndpoint   BillerEndpoint?  @relation(fields: [postEndpointId], references: [id])
+
+  @@unique([region, mno])
+  @@index([region])
+  @@index([isActive])
+  @@map("providers")
+}
+
+model ProviderPrefix {
+  id         String   @id @default(cuid())
+  providerId String   @map("provider_id")
+  prefix     String
+  minLength  Int?     @map("min_length")
+  maxLength  Int?     @map("max_length")
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
+  @@index([isActive])
+  @@map("provider_prefixes")
+}
+
+model PushNotification {
+  id            String               @id @default(cuid())
+  mobileUserId  Int                  @map("mobile_user_id")
+  deviceId      String?              @map("device_id")
+  type          NotificationType
+  priority      NotificationPriority @default(NORMAL)
+  title         String
+  body          String
+  imageUrl      String?              @map("image_url")
+  actionUrl     String?              @map("action_url")
+  actionData    Json?                @map("action_data")
+  status        NotificationStatus   @default(PENDING)
+  sentAt        DateTime?            @map("sent_at")
+  deliveredAt   DateTime?            @map("delivered_at")
+  readAt        DateTime?            @map("read_at")
+  failedAt      DateTime?            @map("failed_at")
+  failureReason String?              @map("failure_reason")
+  retryCount    Int                  @default(0) @map("retry_count")
+  nextRetryAt   DateTime?            @map("next_retry_at")
+  metadata      Json?
+  expiresAt     DateTime?            @map("expires_at")
+  createdAt     DateTime             @default(now()) @map("created_at")
+  updatedAt     DateTime             @updatedAt @map("updated_at")
+  mobileUser    MobileUser           @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@index([mobileUserId])
+  @@index([deviceId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([nextRetryAt])
+  @@map("fdh_push_notifications")
+}
+
+model RequestedRegistration {
+  id              Int                @id @default(autoincrement())
+  sourceIp        String             @map("source_ip")
+  requestBody     Json               @map("request_body")
+  source          RegistrationSource @default(THIRD_PARTY_API)
+  context         MobileUserContext  @default(MOBILE_BANKING)
+  phoneNumber     String             @map("phone_number")
+  customerNumber  String?            @map("customer_number")
+  emailAddress    String?            @map("email_address")
+  firstName       String?            @map("first_name")
+  lastName        String?            @map("last_name")
+  profileType     String?            @map("profile_type")
+  company         String?
+  branchCode      String?            @map("branch_code") @db.VarChar(20)
+  createdBy       String?            @map("created_by")
+  authorisedBy    String?            @map("authorised_by")
+  password        String?
+  idNumber        String?            @map("id_number")
+  idImage         String?            @map("id_image")
+  deviceId        String?            @map("device_id")
+  deviceName      String?            @map("device_name")
+  deviceModel     String?            @map("device_model")
+  deviceOs        String?            @map("device_os")
+  status          RegistrationStatus @default(PENDING)
+  processedAt     DateTime?          @map("processed_at")
+  mobileUserId    Int?               @map("mobile_user_id")
+  errorMessage    String?            @map("error_message")
+  retryCount      Int                @default(0) @map("retry_count")
+  lastRetryAt     DateTime?          @map("last_retry_at")
+  validationData  Json?              @map("validation_data")
+  processLog      Json[]             @default([]) @map("process_log")
+  processedBy     Int?               @map("processed_by")
+  notes           String?
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+  mobileUser      MobileUser?        @relation(fields: [mobileUserId], references: [id])
+  processedByUser AdminWebUser?      @relation(fields: [processedBy], references: [id])
+
+  @@index([status])
+  @@index([customerNumber])
+  @@index([phoneNumber])
+  @@index([sourceIp])
+  @@index([createdAt])
+  @@index([source])
+  @@index([context])
+  @@map("requested_registrations")
+}
+
+model Role {
+  id                      Int              @id @default(autoincrement())
+  name                    String           @unique
+  description             String?
+  enabledDashboardWidgets String[]         @default([]) @map("enabled_dashboard_widgets")
+  isSystem                Boolean          @default(false)
+  isActive                Boolean          @default(true)
+  createdAt               DateTime         @default(now()) @map("created_at")
+  updatedAt               DateTime         @updatedAt @map("updated_at")
+  users                   AdminWebUser[]
+  permissions             RolePermission[]
+
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  createdAt    DateTime   @default(now()) @map("created_at")
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model ScheduledPayment {
+  id                  String                 @id @default(cuid())
+  mobileUserId        Int                    @map("mobile_user_id")
+  paymentType         TransactionType        @map("payment_type")
+  name                String
+  transferType        TransferType?          @map("transfer_type")
+  fromAccountNumber   String?                @map("from_account_number") @db.VarChar(50)
+  toAccountNumber     String?                @map("to_account_number") @db.VarChar(50)
+  bankCode            String?                @map("bank_code") @db.VarChar(50)
+  bankName            String?                @map("bank_name")
+  billerType          String?                @map("biller_type")
+  billerAccountNumber String?                @map("biller_account_number") @db.VarChar(50)
+  amount              Decimal                @db.Decimal(19, 4)
+  currency            String                 @default("MWK") @db.VarChar(3)
+  description         String?
+  scheduledFor        DateTime               @map("scheduled_for")
+  executedAt          DateTime?              @map("executed_at")
+  status              ScheduledPaymentStatus @default(PENDING)
+  transactionId       String?                @map("transaction_id")
+  errorMessage        String?                @map("error_message")
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+  mobileUser          MobileUser             @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@index([mobileUserId])
+  @@index([status, scheduledFor])
+  @@map("scheduled_payments")
+}
+
+model SMSNotification {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @default(1) @map("user_id")
+  msisdn       String
+  message      String
+  status       String    @default("ready")
+  sentAt       DateTime? @map("sent_at")
+  details      Json?
+  attemptCount Int       @default(0) @map("attempt_count")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, attemptCount])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("sms_notifications")
+}
+
+model Subscription {
+  id                  String                  @id @default(cuid())
+  mobileUserId        Int                     @map("mobile_user_id")
+  paymentType         TransactionType         @map("payment_type")
+  name                String
+  transferType        TransferType?           @map("transfer_type")
+  fromAccountNumber   String?                 @map("from_account_number") @db.VarChar(50)
+  toAccountNumber     String?                 @map("to_account_number") @db.VarChar(50)
+  bankCode            String?                 @map("bank_code") @db.VarChar(50)
+  bankName            String?                 @map("bank_name")
+  billerType          String?                 @map("biller_type")
+  billerAccountNumber String?                 @map("biller_account_number") @db.VarChar(50)
+  amount              Decimal                 @db.Decimal(19, 4)
+  currency            String                  @default("MWK") @db.VarChar(3)
+  description         String?
+  frequency           RecurrenceFrequency
+  startDate           DateTime                @map("start_date")
+  endDate             DateTime?               @map("end_date")
+  nextExecutionDate   DateTime                @map("next_execution_date")
+  lastExecutedAt      DateTime?               @map("last_executed_at")
+  status              SubscriptionStatus      @default(ACTIVE)
+  executionCount      Int                     @default(0) @map("execution_count")
+  failureCount        Int                     @default(0) @map("failure_count")
+  maxFailures         Int                     @default(3) @map("max_failures")
+  createdAt           DateTime                @default(now()) @map("created_at")
+  updatedAt           DateTime                @updatedAt @map("updated_at")
+  executions          SubscriptionExecution[]
+  mobileUser          MobileUser              @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@index([mobileUserId])
+  @@index([status, nextExecutionDate])
+  @@map("subscriptions")
+}
+
+model SubscriptionExecution {
+  id             String       @id @default(cuid())
+  subscriptionId String       @map("subscription_id")
+  executedAt     DateTime     @default(now()) @map("executed_at")
+  success        Boolean
+  transactionId  String?      @map("transaction_id")
+  errorMessage   String?      @map("error_message")
+  amount         Decimal?     @db.Decimal(19, 4)
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+  @@index([executedAt])
+  @@map("subscription_executions")
+}
+
+model SupportTicket {
+  id        Int               @id @default(autoincrement())
+  subject   String
+  status    TicketStatus      @default(OPEN)
+  priority  TicketPriority    @default(MEDIUM)
+  context   MobileUserContext
+  userId    Int?
+  category  String?
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+  user      MobileUser?       @relation(fields: [userId], references: [id])
+  messages  TicketMessage[]
+
+  @@map("support_tickets")
+}
+
+model SuspiciousActivityLog {
+  id                    Int               @id @default(autoincrement())
+  alertId               Int?              @map("alert_id")
+  mobileUserId          Int               @map("mobile_user_id")
+  accountNumber         String?           @map("account_number") @db.VarChar(20)
+  suspicionReason       SuspicionReason   @map("suspicion_reason")
+  riskScore             Int               @map("risk_score")
+  detectionDetails      Json              @map("detection_details")
+  relatedTransactionIds String[]          @default([]) @map("related_transaction_ids")
+  deviceId              String?           @map("device_id") @db.VarChar(255)
+  ipAddress             String?           @map("ip_address") @db.VarChar(45)
+  location              String?           @db.VarChar(255)
+  isResolved            Boolean           @default(false) @map("is_resolved")
+  resolvedAt            DateTime?         @map("resolved_at")
+  resolutionAction      ResolutionAction? @map("resolution_action")
+  adminNotes            String?           @map("admin_notes")
+  detectedAt            DateTime          @default(now()) @map("detected_at")
+  createdAt             DateTime          @default(now()) @map("created_at")
+  alert                 AccountAlert?     @relation(fields: [alertId], references: [id])
+  mobileUser            MobileUser        @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+
+  @@index([mobileUserId])
+  @@index([alertId])
+  @@index([riskScore])
+  @@index([isResolved])
+  @@index([detectedAt])
+  @@map("suspicious_activity_log")
+}
+
+model SystemConfiguration {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedBy   String?  @map("updated_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("system_configurations")
+}
+
+model ThirdPartyAccessLog {
+  id           String            @id @default(cuid())
+  clientId     String            @map("client_id")
+  apiKeyId     String?           @map("api_key_id")
+  method       String            @db.VarChar(10)
+  endpoint     String
+  statusCode   Int               @map("status_code")
+  responseTime Int?              @map("response_time")
+  ipAddress    String            @map("ip_address") @db.VarChar(45)
+  userAgent    String?           @map("user_agent")
+  requestBody  Json?             @map("request_body")
+  responseBody Json?             @map("response_body")
+  errorMessage String?           @map("error_message")
+  requestedAt  DateTime          @default(now()) @map("requested_at")
+  apiKey       ThirdPartyApiKey? @relation(fields: [apiKeyId], references: [id])
+  client       ThirdPartyClient  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([apiKeyId])
+  @@index([requestedAt])
+  @@index([endpoint])
+  @@index([statusCode])
+  @@map("third_party_access_logs")
+}
+
+model ThirdPartyApiKey {
+  id          String                @id @default(cuid())
+  clientId    String                @map("client_id")
+  keyHash     String                @unique @map("key_hash")
+  keyPrefix   String                @map("key_prefix") @db.VarChar(50)
+  name        String?
+  description String?
+  status      ApiKeyStatus          @default(ACTIVE)
+  permissions Json                  @default("[]")
+  expiresAt   DateTime?             @map("expires_at")
+  lastUsedAt  DateTime?             @map("last_used_at")
+  usageCount  Int                   @default(0) @map("usage_count")
+  createdAt   DateTime              @default(now()) @map("created_at")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+  createdBy   Int?                  @map("created_by")
+  revokedAt   DateTime?             @map("revoked_at")
+  revokedBy   Int?                  @map("revoked_by")
+  accessLogs  ThirdPartyAccessLog[]
+  client      ThirdPartyClient      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([status])
+  @@index([keyHash])
+  @@map("third_party_api_keys")
+}
+
+model ThirdPartyClient {
+  id                 String                @id @default(cuid())
+  name               String
+  description        String?
+  contactName        String?               @map("contact_name")
+  contactEmail       String?               @map("contact_email")
+  contactPhone       String?               @map("contact_phone")
+  isActive           Boolean               @default(true) @map("is_active")
+  allowedIps         String[]              @default([]) @map("allowed_ips")
+  rateLimitPerMinute Int                   @default(60) @map("rate_limit_per_minute")
+  rateLimitPerHour   Int                   @default(1000) @map("rate_limit_per_hour")
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @updatedAt @map("updated_at")
+  createdBy          Int?                  @map("created_by")
+  accessLogs         ThirdPartyAccessLog[]
+  apiKeys            ThirdPartyApiKey[]
+
+  @@index([isActive])
+  @@map("third_party_clients")
+}
+
+model TicketMessage {
+  id            Int               @id @default(autoincrement())
+  ticketId      Int               @map("ticket_id")
+  senderType    MessageSenderType @map("sender_type")
+  senderId      Int?
+  message       String
+  attachmentUrl String?           @map("attachment_url")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  readAt        DateTime?         @map("read_at")
+  ticket        SupportTicket     @relation(fields: [ticketId], references: [id])
+
+  @@map("ticket_messages")
+}
+
+model TransactionTypeLimit {
+  id                   String               @id @default(cuid())
+  categoryId           String               @map("category_id")
+  transactionType      LimitTransactionType @map("transaction_type")
+  maxTransactionAmount Decimal              @default(0) @map("max_transaction_amount") @db.Decimal(15, 2)
+  dailyLimit           Decimal              @default(0) @map("daily_limit") @db.Decimal(15, 2)
+  weeklyLimit          Decimal              @default(0) @map("weekly_limit") @db.Decimal(15, 2)
+  monthlyLimit         Decimal              @default(0) @map("monthly_limit") @db.Decimal(15, 2)
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+
+  @@unique([categoryId, transactionType])
+  @@index([categoryId, transactionType])
+  @@map("fdh_transaction_type_limits")
+}
+
+model TranslationOverride {
+  id        String   @id @default(cuid())
+  key       String
+  locale    String
+  value     String
+  isSystem  Boolean  @default(false) @map("is_system")
+  updatedAt DateTime @updatedAt
+
+  @@unique([key, locale])
+  @@map("translation_overrides")
+}
+
+model WalletTier {
+  id                      Int                          @id @default(autoincrement())
+  name                    String
+  position                Int                          @unique
+  isDefault               Boolean                      @default(false) @map("is_default")
+  allowSelfRegistration   Boolean                      @default(false) @map("allow_self_registration")
+  allowSelfUpgradeTo      Boolean                      @default(false) @map("allow_self_upgrade_to")
+  minimumBalance          Decimal                      @default(0) @map("minimum_balance") @db.Decimal(15, 2)
+  maximumBalance          Decimal                      @map("maximum_balance") @db.Decimal(15, 2)
+  minTransactionAmount    Decimal                      @map("min_transaction_amount") @db.Decimal(15, 2)
+  maxTransactionAmount    Decimal                      @map("max_transaction_amount") @db.Decimal(15, 2)
+  dailyTransactionLimit   Decimal                      @map("daily_transaction_limit") @db.Decimal(15, 2)
+  monthlyTransactionLimit Decimal                      @map("monthly_transaction_limit") @db.Decimal(15, 2)
+  createdAt               DateTime                     @default(now()) @map("created_at")
+  updatedAt               DateTime                     @updatedAt @map("updated_at")
+  kycRecords              MobileUserKYC[]
+  extraRequirements       WalletTierExtraRequirement[]
+
+  @@index([isDefault])
+  @@map("fdh_wallet_tiers")
+}
+
+model WalletTierExtraRequirement {
+  id           Int        @id @default(autoincrement())
+  walletTierId Int        @map("wallet_tier_id")
+  formId       String     @map("form_id")
+  position     Int
+  form         Form       @relation(fields: [formId], references: [id], onDelete: Cascade)
+  walletTier   WalletTier @relation(fields: [walletTierId], references: [id], onDelete: Cascade)
+
+  @@unique([walletTierId, formId])
+  @@index([walletTierId])
+  @@index([formId])
+  @@map("fdh_wallet_tier_extra_requirements")
+}
+
+model Workflow {
+  id          String                  @id @default(cuid())
+  name        String                  @unique
+  description String?
+  isActive    Boolean                 @default(true) @map("is_active")
+  version     Int                     @default(1)
+  config      Json?
+  createdAt   DateTime                @default(now()) @map("created_at")
+  updatedAt   DateTime                @updatedAt @map("updated_at")
+  screenPages AppScreenPageWorkflow[]
+  executions  WorkflowExecution[]
+  steps       WorkflowStep[]
+
+  @@index([isActive])
+  @@map("workflows")
+}
+
+model WorkflowExecution {
+  id            String                  @id @default(cuid())
+  workflowId    String                  @map("workflow_id")
+  userId        String                  @map("user_id")
+  sessionId     String                  @map("session_id")
+  currentStepId String?                 @map("current_step_id")
+  status        WorkflowExecutionStatus @default(IN_PROGRESS)
+  finalResult   Json?                   @map("final_result")
+  error         String?
+  startedAt     DateTime                @default(now()) @map("started_at")
+  completedAt   DateTime?               @map("completed_at")
+  workflow      Workflow                @relation(fields: [workflowId], references: [id])
+
+  @@index([workflowId])
+  @@index([userId])
+  @@index([sessionId])
+  @@index([status])
+  @@map("workflow_executions")
+}
+
+model WorkflowStep {
+  id              String            @id @default(cuid())
+  workflowId      String            @map("workflow_id")
+  type            WorkflowStepType
+  label           String
+  order           Int               @default(0)
+  config          Json
+  validation      Json?
+  isActive        Boolean           @default(true) @map("is_active")
+  executionMode   StepExecutionMode @default(CLIENT_ONLY) @map("execution_mode")
+  triggerTiming   TriggerTiming?    @map("trigger_timing")
+  triggerEndpoint String?           @map("trigger_endpoint")
+  triggerConfig   Json?             @map("trigger_config")
+  timeoutMs       Int?              @map("timeout_ms")
+  retryConfig     Json?             @map("retry_config")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  workflow        Workflow          @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId])
+  @@index([type])
+  @@index([order])
+  @@index([isActive])
+  @@index([executionMode])
+  @@map("workflow_steps")
+}
+
+enum AlertStatus {
+  PENDING
+  SENT
+  FAILED
+  ACKNOWLEDGED
+}
+
+enum AlertType {
+  LOW_BALANCE
+  LARGE_TRANSACTION
+  SUSPICIOUS_ACTIVITY
+  PAYMENT_DUE
+  ACCOUNT_LOGIN
+}
+
+enum ApiKeyStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+  EXPIRED
+}
+
+enum AttemptStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  SUCCESS
+  FAILED_CREDENTIALS
+  FAILED_OTP
+  FAILED_DEVICE_PENDING
+  FAILED_DEVICE_BLOCKED
+  EXPIRED
+  PENDING_APPROVAL
+}
+
+enum AttemptType {
+  PASSWORD_LOGIN
+  PASSKEY_REGISTRATION
+  PASSKEY_LOGIN
+  OTP_VERIFY
+}
+
+enum BillerEndpointType {
+  LOOKUP
+  PAYMENT
+  VALIDATION
+  STATEMENT
+  OTHER
+}
+
+enum BillerTransactionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REVERSED
+  REJECTED
+}
+
+enum BillerTransactionType {
+  ACCOUNT_DETAILS
+  POST_TRANSACTION
+  GET_INVOICE
+  CONFIRM_INVOICE
+  BUNDLE_DETAILS
+  CONFIRM_BUNDLE
+  AIRTIME
+}
+
+enum BranchLocationType {
+  ATM
+  BRANCH
+  BRANCH_AND_ATM
+  MERCHANT
+}
+
+enum CardlessWithdrawalChannel {
+  ATM
+  AGENT
+  BRANCH
+}
+
+enum CardlessWithdrawalStatus {
+  PENDING
+  CLAIMED
+  EXPIRED
+  CANCELLED
+}
+
+enum CheckbookRequestStatus {
+  PENDING
+  APPROVED
+  READY_FOR_COLLECTION
+  COLLECTED
+  CANCELLED
+  REJECTED
+}
+
+enum CoreBankingAuthType {
+  BASIC
+  BEARER
+}
+
+enum ExternalBankType {
+  WALLET
+  BANK
+}
+
+enum LimitTransactionType {
+  FDH_BANK
+  EXTERNAL_BANK
+  FDH_WALLET
+  EXTERNAL_WALLET
+  SELF
+  BILLERS
+}
+
+enum LoginAlertMode {
+  EVERY_LOGIN
+  NEW_DEVICE
+  NEW_LOCATION
+}
+
+enum LoginMethod {
+  PASSWORD
+  BIOMETRIC
+  PASSKEY
+  OTP
+}
+
+enum MessageSenderType {
+  USER
+  ADMIN
+}
+
+enum MigrationStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum MobileUserContext {
+  MOBILE_BANKING
+  WALLET
+  VILLAGE_BANKING
+  AGENT
+  MERCHANT
+}
+
+enum NotificationChannel {
+  PUSH
+  SMS
+  EMAIL
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+  READ
+}
+
+enum NotificationType {
+  ACCOUNT_ALERT
+  TRANSACTION_COMPLETE
+  TRANSACTION_FAILED
+  CHECKBOOK_STATUS
+  ACCOUNT_FROZEN
+  LOGIN_ALERT
+  SECURITY_ALERT
+  PAYMENT_DUE
+  PROMOTION
+  SYSTEM_ANNOUNCEMENT
+  NEW_DEVICE_ATTEMPT
+  DEVICE_APPROVED
+  DEVICE_DENIED
+  TICKET_REPLY
+  TERMS_UPDATED
+  PRIVACY_UPDATED
+}
+
+enum PaymentReminderInterval {
+  ONE_WEEK
+  THREE_DAYS
+  ONE_DAY
+}
+
+enum PaymentType {
+  BILL
+  LOAN
+  SUBSCRIPTION
+  RECURRING
+}
+
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum RegistrationSource {
+  THIRD_PARTY_API
+  ADMIN_PORTAL
+  SELF_SERVICE
+  T24_SYNC
+}
+
+enum RegistrationStatus {
+  PENDING
+  APPROVED
+  COMPLETED
+  FAILED
+  DUPLICATE
+}
+
+enum ResolutionAction {
+  CONFIRMED_LEGITIMATE
+  FRAUD_REPORTED
+  ACCOUNT_LOCKED
+}
+
+enum ScheduledPaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum StepExecutionMode {
+  CLIENT_ONLY
+  SERVER_SYNC
+  SERVER_ASYNC
+  SERVER_VALIDATION
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  EXPIRED
+}
+
+enum SuspicionReason {
+  UNUSUAL_LOCATION
+  MULTIPLE_FAILED_ATTEMPTS
+  NEW_DEVICE_TRANSACTION
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TransactionSource {
+  MOBILE_BANKING
+  WALLET
+  ADMIN
+  API
+}
+
+enum TransactionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  FAILED_PERMANENT
+  REVERSED
+}
+
+enum TransactionType {
+  DEBIT
+  CREDIT
+  TRANSFER
+  WALLET_TRANSFER
+  WALLET_DEBIT
+  WALLET_CREDIT
+  ACCOUNT_TO_WALLET
+  WALLET_TO_ACCOUNT
+  AIRTIME
+  BILL_PAYMENT
+  MERCHANT_PAYMENT
+  QR_PAYMENT
+}
+
+enum TransferType {
+  FDH_BANK
+  EXTERNAL_BANK
+  FDH_WALLET
+  EXTERNAL_WALLET
+  SELF
+}
+
+enum TriggerTiming {
+  BEFORE_STEP
+  AFTER_STEP
+  ON_NEXT
+  IMMEDIATE
+  BOTH
+}
+
+enum UserAction {
+  DISMISSED
+  THIS_WAS_ME
+  REPORT_FRAUD
+  QUICK_PAY
+}
+
+enum WorkflowExecutionStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum WorkflowStepType {
+  FORM
+  API_CALL
+  VALIDATION
+  CONFIRMATION
+  DISPLAY
+  REDIRECT
+  OTP
+  POST_TRANSACTION
+  BILL_TRANSACTION
+}
+
+enum BannerContext {
+  WALLET
+  MOBILE_BANKING
+  AGENT
+  MERCHANT
+  VILLAGE_BANKING
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}

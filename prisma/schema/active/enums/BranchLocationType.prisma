@@ -1,0 +1,6 @@
+enum BranchLocationType {
+  ATM
+  BRANCH
+  BRANCH_AND_ATM
+  MERCHANT
+}

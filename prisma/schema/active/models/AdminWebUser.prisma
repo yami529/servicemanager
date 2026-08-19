@@ -1,0 +1,25 @@
+model AdminWebUser {
+  id                Int      @id @default(autoincrement())
+  email             String   @unique @db.Text
+  passwordHash      String   @db.Text
+  name              String?  @db.Text
+  isActive          Boolean  @default(true)
+  roleId            Int?     @map("role_id")
+  passwordChangedAt   DateTime? @map("password_changed_at")
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedAt            DateTime?             @map("locked_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  role                   Role?                        @relation(fields: [roleId], references: [id])
+  resetTokens            AdminWebPasswordResetToken[]
+  processedRegistrations RequestedRegistration[]
+  approvedCheckbooks     CheckbookRequest[]
+  passkeys               AdminWebPasskey[]
+  onboardedUsers         MobileUser[]                 @relation("OnboardedUsers")
+  branches               BranchLocation[]             @relation("AdminBranches")
+  passwordHistory        AdminWebPasswordHistory[]
+
+  @@index([name])
+  @@map("admin_web_users")
+}

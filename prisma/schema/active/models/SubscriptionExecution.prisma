@@ -1,0 +1,15 @@
+model SubscriptionExecution {
+  id             String    @id @default(cuid())
+  subscriptionId String    @map("subscription_id")
+  executedAt     DateTime  @default(now()) @map("executed_at")
+  success        Boolean
+  transactionId  String?   @map("transaction_id")
+  errorMessage   String?   @map("error_message")
+  amount         Decimal?  @db.Decimal(19, 4)
+  
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  
+  @@index([subscriptionId])
+  @@index([executedAt])
+  @@map("subscription_executions")
+}

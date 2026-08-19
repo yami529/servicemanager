@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FDH Bank Admin — UI Kit</title>
+<link rel="icon" href="/images/logo/BLUE PNG/FDH LOGO-06.png">
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  html, body, #root { height: 100%; }
+  body { margin: 0; background: #fff; color: #252525; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  *, *::before, *::after { box-sizing: border-box; }
+  button { font-family: inherit; }
+</style>
+
+<!-- React + Babel -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- Kit components -->
+<script type="text/babel" src="kit-data.jsx"></script>
+<script type="text/babel" src="Icon.jsx"></script>
+<script type="text/babel" src="Button.jsx"></script>
+<script type="text/babel" src="Input.jsx"></script>
+<script type="text/babel" src="Card.jsx"></script>
+<script type="text/babel" src="StatusBadge.jsx"></script>
+<script type="text/babel" src="StatsCard.jsx"></script>
+<script type="text/babel" src="DataTable.jsx"></script>
+<script type="text/babel" src="RowActions.jsx"></script>
+<script type="text/babel" src="TopBar.jsx"></script>
+<script type="text/babel" src="Sidebar.jsx"></script>
+<script type="text/babel" src="AuthSplit.jsx"></script>
+
+<script type="text/babel">
+const {
+  Icon, Button, Input, Label, Select, SearchInput,
+  Card, CardHeader, CardTitle, CardDescription, CardContent, TablePageCard,
+  StatusBadge, StatsCard, DataTable, RowActions, TopBar, Sidebar, AuthSplit,
+  DASHBOARD_STATS, USERS, TRANSACTIONS, APPROVALS,
+} = window;
+
+// ============= Screens ====================================================
+
+function DashboardScreen({ go }) {
+  return (
+    <div style={{ padding: 24, background: '#fff', minHeight: '100%' }}>
+      <h1 style={{ fontSize: 24, fontWeight: 700, margin: '0 0 24px' }}>Dashboard</h1>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 24 }}>
+        {DASHBOARD_STATS.map((s) => (
+          <StatsCard
+            key={s.key}
+            label={s.label}
+            value={s.value}
+            icon={s.icon}
+            color={s.color}
+            pending={s.pending}
+            completed={s.completed}
+            onClick={s.key === 'totalMobileUsers' ? () => go('users')
+              : s.key === 'registrations' ? () => go('registrations')
+              : s.key === 'checkbooks' ? () => go('approvals')
+              : s.key === 'totalAccounts' ? () => go('accounts')
+              : undefined}
+          />
+        ))}
+      </div>
+      <div style={{ marginTop: 24, fontSize: 13, color: '#737373' }}>
+        Auto-refreshes every 15 seconds. More charts coming soon.
+      </div>
+    </div>
+  );
+}
+
+function UsersScreen() {
+  const columns = [
+    { id: 'name',       header: 'Name',     cell: (r) => <span style={{ fontWeight: 500 }}>{r.name}</span> },
+    { id: 'email',      header: 'Email',    cell: (r) => <span style={{ color: '#737373' }}>{r.email}</span> },
+    { id: 'accounts',   header: 'Accounts', align: 'center' },
+    { id: 'lastLogin',  header: 'Last Login', align: 'center', mono: true },
+    { id: 'status',     header: 'Status',   align: 'center', cell: (r) => <StatusBadge status={r.status} /> },
+    { id: 'actions',    header: 'Actions',  align: 'center', cell: (r) => (
+      <RowActions actions={[
+        { label: 'View' },
+        { label: 'Edit' },
+        { label: 'Resend' },
+        { label: r.status === 'USER_LOCKED' ? 'Unlock' : 'Freeze', tone: 'yellow', icon: r.status === 'USER_LOCKED' ? 'refresh' : 'clock' },
+        { label: 'Delete' },
+      ]} />
+    )},
+  ];
+  return (
+    <TablePageCard
+      title="Mobile Banking · Users"
+      controls={<>
+        <Button variant="default" size="sm" icon="plus">Add</Button>
+        <Button variant="outline" size="sm" icon="refresh">Refresh</Button>
+      </>}
+    >
+      <DataTable
+        columns={columns}
+        data={USERS}
+        searchableKeys={['name', 'email', 'status']}
+        searchPlaceholder="Search by name, email or status…"
+      />
+    </TablePageCard>
+  );
+}
+
+function TransactionsScreen() {
+  const [statusF, setStatusF] = React.useState('');
+  const [typeF, setTypeF] = React.useState('');
+  const [transferF, setTransferF] = React.useState('');
+
+  const statuses = React.useMemo(() => [...new Set(TRANSACTIONS.map(t => t.status))], []);
+  const types = React.useMemo(() => [...new Set(TRANSACTIONS.map(t => t.type))], []);
+  const transfers = React.useMemo(() => [...new Set(TRANSACTIONS.map(t => t.transferType))], []);
+
+  const rows = React.useMemo(() => TRANSACTIONS.filter(t =>
+    (!statusF || t.status === statusF) &&
+    (!typeF || t.type === typeF) &&
+    (!transferF || t.transferType === transferF)
+  ), [statusF, typeF, transferF]);
+
+  function toLabel(s) {
+    return s.toLowerCase().split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  const columns = [
+    { id: 'reference', header: 'Reference', mono: true, cell: (r) => <span style={{ fontWeight: 500 }}>{r.reference}</span> },
+    { id: 'status',    header: 'Status',    align: 'center', cell: (r) => <StatusBadge status={r.status} /> },
+    { id: 'type',      header: 'Type',      align: 'center', cell: (r) => <span style={{ display: 'inline-block', padding: '2px 10px', border: '1px solid #e5e5e5', borderRadius: 9999, fontSize: 12 }}>{r.type}</span> },
+    { id: 'transferType', header: 'Transfer Type', align: 'center', cell: (r) => <span style={{ color: '#737373' }}>{r.transferType}</span> },
+    { id: 'from',      header: 'From',      mono: true },
+    { id: 'to',        header: 'To',        mono: true },
+    { id: 'amount',    header: 'Amount',    align: 'right', mono: true, cell: (r) => <span style={{ fontWeight: 600 }}>{r.amount}</span> },
+    { id: 'createdAt', header: 'Created',   align: 'center', mono: true },
+    { id: 'actions',   header: 'Actions',   align: 'center', cell: () => (
+      <RowActions actions={[
+        { label: 'Details' },
+        { label: 'Flag', tone: 'yellow' },
+        { label: 'Cancel' },
+      ]} />
+    )},
+  ];
+  return (
+    <TablePageCard
+      title="Mobile Banking · Transactions"
+      controls={<>
+        <Button variant="default" size="sm" icon="plus">Add</Button>
+        <Button variant="outline" size="sm" icon="refresh">Refresh</Button>
+      </>}
+    >
+      <DataTable
+        columns={columns}
+        data={rows}
+        searchableKeys={['reference', 'type', 'transferType', 'from', 'to', 'status']}
+        searchPlaceholder="Search reference, account or status…"
+        filters={
+          <>
+            <Select value={statusF} onChange={(e) => setStatusF(e.target.value)} style={{ width: 'auto', minWidth: 140, fontSize: 13 }}>
+              <option value="">All statuses</option>
+              {statuses.map(s => <option key={s} value={s}>{toLabel(s)}</option>)}
+            </Select>
+            <Select value={typeF} onChange={(e) => setTypeF(e.target.value)} style={{ width: 'auto', minWidth: 120, fontSize: 13 }}>
+              <option value="">All types</option>
+              {types.map(s => <option key={s} value={s}>{s}</option>)}
+            </Select>
+            <Select value={transferF} onChange={(e) => setTransferF(e.target.value)} style={{ width: 'auto', minWidth: 160, fontSize: 13 }}>
+              <option value="">All transfer types</option>
+              {transfers.map(s => <option key={s} value={s}>{s}</option>)}
+            </Select>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <label style={{ fontSize: 13, color: '#737373' }}>From</label>
+              <Input type="date" defaultValue="2026-01-01" style={{ width: 'auto', height: 36, fontSize: 13 }} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <label style={{ fontSize: 13, color: '#737373' }}>To</label>
+              <Input type="date" defaultValue="2026-01-31" style={{ width: 'auto', height: 36, fontSize: 13 }} />
+            </div>
+          </>
+        }
+      />
+    </TablePageCard>
+  );
+}
+
+function ApprovalsScreen() {
+  const columns = [
+    { id: 'id',          header: 'ID',         mono: true, cell: (r) => <span style={{ fontWeight: 500 }}>{r.id}</span> },
+    { id: 'type',        header: 'Type',       align: 'center', cell: (r) => <span style={{ display: 'inline-block', padding: '2px 10px', border: '1px solid #e5e5e5', borderRadius: 9999, fontSize: 12 }}>{r.type}</span> },
+    { id: 'reference',   header: 'Reference',  mono: true },
+    { id: 'requestedBy', header: 'Requested By' },
+    { id: 'amount',      header: 'Amount',     align: 'right', mono: true },
+    { id: 'level',       header: 'Level',      align: 'center', cell: (r) => <span style={{ color: '#737373', fontFamily: 'inherit' }}>{r.level}</span> },
+    { id: 'requestedAt', header: 'Requested',  align: 'center', mono: true },
+    { id: 'status',      header: 'Status',     align: 'center', cell: (r) => <StatusBadge status={r.status} /> },
+    { id: 'actions',     header: 'Actions',    align: 'center', cell: (r) => (
+      r.status === 'PENDING_APPROVAL' ? (
+        <RowActions actions={[
+          { label: 'Approve' },
+          { label: 'Reject' },
+          { label: 'View' },
+        ]} />
+      ) : (
+        <RowActions actions={[{ label: 'View' }]} />
+      )
+    )},
+  ];
+  return (
+    <TablePageCard
+      title="Administration · Approvals"
+      controls={<Button variant="outline" size="sm" icon="refresh">Refresh</Button>}
+    >
+      <DataTable
+        columns={columns}
+        data={APPROVALS}
+        searchableKeys={['id', 'reference', 'requestedBy', 'type']}
+        searchPlaceholder="Search by ID, reference or requester…"
+      />
+    </TablePageCard>
+  );
+}
+
+function PlaceholderScreen({ title }) {
+  return (
+    <div style={{ padding: 24, background: '#fff', minHeight: '100%' }}>
+      <h1 style={{ fontSize: 24, fontWeight: 700, margin: '0 0 24px' }}>{title}</h1>
+      <Card>
+        <CardContent>
+          <div style={{ padding: '36px 0', textAlign: 'center', color: '#737373' }}>
+            <div style={{ width: 48, height: 48, borderRadius: 9999, background: '#f7f7f7', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+              <Icon name="settings" size={20} style={{ color: '#154E9E' }} />
+            </div>
+            <div style={{ fontSize: 14, color: '#252525', fontWeight: 500, marginBottom: 4 }}>Screen not recreated</div>
+            <div style={{ fontSize: 13 }}>This screen lives in the live admin panel but isn't part of the UI kit.</div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ============= App shell ==================================================
+const SCREEN_TITLES = {
+  dashboard: 'Dashboard',
+  users: 'Mobile Banking · Users',
+  accounts: 'Mobile Banking · Accounts',
+  transactions: 'Mobile Banking · Transactions',
+  'scheduled-payments': 'Mobile Banking · Scheduled Payments',
+  'account-categories': 'Mobile Banking · Account Categories',
+  registrations: 'Mobile Banking · Registration Requests',
+  checkbooks: 'Mobile Banking · Checkbook Requests',
+  'cardless-withdrawals': 'Mobile Banking · Cardless Withdrawals',
+  'wallet-users': 'Wallet · Users',
+  'wallet-kyc': 'Wallet · KYC',
+  'wallet-tiers': 'Wallet · Tiers',
+  merchants: 'Merchants',
+  'merchant-reqs': 'Merchants · Requirements',
+  billers: 'Billers · Configuration',
+  'biller-reports': 'Billers · Reports',
+  forms: 'Configuration · Forms',
+  workflows: 'Configuration · Workflows',
+  'app-screens': 'Configuration · App Screens',
+  banners: 'Configuration · Banners',
+  'external-banks': 'Configuration · External Banks',
+  'exchange-rates': 'Configuration · Exchange Rates',
+  translations: 'Configuration · Translations',
+  tickets: 'Customer Care · Tickets',
+  'branch-locations': 'Customer Care · Branch Locations',
+  faqs: 'Customer Care · FAQs',
+  'terms-and-conditions': 'Customer Care · Terms & Conditions',
+  'privacy-policy': 'Customer Care · Privacy Policy',
+  'contact-information': 'Customer Care · Contact Information',
+  reports: 'Reports Hub',
+  settings: 'System · Settings',
+  databases: 'System · Database Management',
+  'core-banking': 'System · Core Banking',
+  migrations: 'System · Migrations',
+  backups: 'System · Backups',
+  'admin-users': 'Administration · Admin Users',
+  roles: 'Administration · Roles',
+  'login-attempts': 'Administration · Login Attempts',
+  'audit-logs': 'Administration · Audit Logs',
+  'third-party': 'Administration · Third-Party API',
+  approvals: 'Administration · Approvals',
+  'approval-levels': 'Administration · Approval Levels',
+  'services-monitor': 'Administration · Services Monitor',
+  profile: 'Profile',
+};
+
+function App() {
+  const [authed, setAuthed] = React.useState(false);
+  const [route, setRoute] = React.useState('dashboard');
+
+  if (!authed) {
+    return <AuthSplit onSubmit={() => setAuthed(true)} />;
+  }
+
+  let body;
+  switch (route) {
+    case 'dashboard':    body = <DashboardScreen go={setRoute} />; break;
+    case 'users':        body = <UsersScreen />; break;
+    case 'transactions': body = <TransactionsScreen />; break;
+    case 'approvals':    body = <ApprovalsScreen />; break;
+    default:             body = <PlaceholderScreen title={SCREEN_TITLES[route] || 'Screen'} />;
+  }
+
+  return (
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#f7f7f7' }}>
+      <Sidebar
+        current={route}
+        onNavigate={setRoute}
+        onLogout={() => setAuthed(false)}
+      />
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+        <TopBar title={SCREEN_TITLES[route] || 'FDH Bank Admin'} />
+        <div style={{ flex: 1, overflow: 'auto', background: '#fff' }}>
+          {body}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

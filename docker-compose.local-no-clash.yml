@@ -1,0 +1,205 @@
+# Local configuration that avoids host port clashes and uses the host MongoDB.
+# All services are exposed on non-default host ports so they do not conflict
+# with the existing services already running on this machine.
+#
+# Start with:
+#   docker compose -f docker-compose.local-no-clash.yml up -d
+#
+# Mobile app local endpoint:
+#   http://localhost:3001/api/mobile/graphql
+
+name: service_manager_local
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: service_manager_local_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-Z761HPjTU6li}
+      POSTGRES_DB: ${POSTGRES_DB:-fdh_service_manager}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./postgres_data_local:/var/lib/postgresql/data
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - service_manager_local_network
+
+  # MinIO Object Storage
+  minio:
+    image: minio/minio:latest
+    container_name: service_manager_local_minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-Z761HPjTU6li}
+    ports:
+      - "9002:9000" # API
+      - "9003:9001" # Console
+    volumes:
+      - ./minio_data_local:/data
+    healthcheck:
+      test: [ "CMD", "mc", "ready", "local" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - service_manager_local_network
+
+  # MailHog - Email Testing
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: service_manager_local_mailhog
+    ports:
+      - "1026:1025" # SMTP
+      - "8026:8025" # Web UI
+    restart: unless-stopped
+    networks:
+      - service_manager_local_network
+    logging:
+      driver: "none"
+
+  # Redis for PubSub & Caching
+  redis:
+    image: redis:7-alpine
+    container_name: service_manager_local_redis
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-R5tX6G1qFae3DYgXFOTyoysrV7jWhfFh}
+    ports:
+      - "6380:6379"
+    volumes:
+      - ./redis_data_local:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "--raw", "incr", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - service_manager_local_network
+
+  # Next.js Admin Panel (production build)
+  adminpanel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: service_manager_local_adminpanel
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - service_manager_local_network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_URL: "http://localhost:3001"
+      NEXT_PUBLIC_RP_ID: "localhost"
+      DATABASE_URL: "postgresql://postgres:${POSTGRES_PASSWORD:-Z761HPjTU6li}@db:5432/${POSTGRES_DB:-fdh_service_manager}"
+      JWT_SECRET: "${JWT_SECRET:-change-this-to-a-secure-random-string-in-production}"
+      JWT_EXPIRES_IN: "${JWT_EXPIRES_IN:-24h}"
+      BACKUP_DIR: "/app/backups"
+      MINIO_ENDPOINT: "minio"
+      MINIO_PORT: "9000"
+      MINIO_USE_SSL: "false"
+      MINIO_PUBLIC_URL: "${MINIO_PUBLIC_URL:-http://localhost:9002}"
+      MINIO_ACCESS_KEY: "${MINIO_ACCESS_KEY:-minioadmin}"
+      MINIO_SECRET_KEY: "${MINIO_SECRET_KEY:-Z761HPjTU6li}"
+      MINIO_BUCKET_NAME: "${MINIO_BUCKET_NAME:-backups}"
+      SMTP_HOST: "mailhog"
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      SMTP_FROM: "${SMTP_FROM:-dev@localhost}"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-R5tX6G1qFae3DYgXFOTyoysrV7jWhfFh}"
+      # T24 Configuration
+      T24_BASE_URL: "${T24_BASE_URL:-https://abakula.kamstar.tech}"
+      T24_USERNAME: "${T24_USERNAME:-admin}"
+      T24_PASSWORD: "${T24_PASSWORD:-admin}"
+      # Background services
+      BALANCE_SYNC_INTERVAL: "${BALANCE_SYNC_INTERVAL:-300000}"
+      ACCOUNT_DISCOVERY_INTERVAL: "${ACCOUNT_DISCOVERY_INTERVAL:-86400000}"
+      ACCOUNT_DISCOVERY_BATCH_SIZE: "${ACCOUNT_DISCOVERY_BATCH_SIZE:-50}"
+      # MongoDB Audit Logging (host MongoDB)
+      MONGO_URI: "mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-audit_secure_password}@host.docker.internal:27017/${MONGO_DATABASE:-audit_logs}?authSource=admin"
+      AUDIT_LOG_BUFFER_SIZE: "${AUDIT_LOG_BUFFER_SIZE:-100}"
+      AUDIT_LOG_FLUSH_INTERVAL: "${AUDIT_LOG_FLUSH_INTERVAL:-5000}"
+      DISABLE_RATE_LIMIT: "true"
+      ENABLE_BACKGROUND_JOBS: "false"
+
+  # Background Worker
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: service_manager_local_worker
+    volumes:
+      - ./backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - service_manager_local_network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://postgres:${POSTGRES_PASSWORD:-Z761HPjTU6li}@db:5432/${POSTGRES_DB:-fdh_service_manager}"
+      JWT_SECRET: "${JWT_SECRET:-change-this-to-a-secure-random-string-in-production}"
+      JWT_EXPIRES_IN: "${JWT_EXPIRES_IN:-24h}"
+      BACKUP_DIR: "/app/backups"
+      MINIO_ENDPOINT: "minio"
+      MINIO_PORT: "9000"
+      MINIO_USE_SSL: "false"
+      MINIO_PUBLIC_URL: "${MINIO_PUBLIC_URL:-http://localhost:9002}"
+      MINIO_ACCESS_KEY: "${MINIO_ACCESS_KEY:-minioadmin}"
+      MINIO_SECRET_KEY: "${MINIO_SECRET_KEY:-Z761HPjTU6li}"
+      MINIO_BUCKET_NAME: "${MINIO_BUCKET_NAME:-backups}"
+      SMTP_HOST: "mailhog"
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      SMTP_FROM: "${SMTP_FROM:-dev@localhost}"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-R5tX6G1qFae3DYgXFOTyoysrV7jWhfFh}"
+      T24_BASE_URL: "${T24_BASE_URL:-https://abakula.kamstar.tech}"
+      T24_USERNAME: "${T24_USERNAME:-admin}"
+      T24_PASSWORD: "${T24_PASSWORD:-admin}"
+      BALANCE_SYNC_INTERVAL: "${BALANCE_SYNC_INTERVAL:-300000}"
+      ACCOUNT_DISCOVERY_INTERVAL: "${ACCOUNT_DISCOVERY_INTERVAL:-86400000}"
+      ACCOUNT_DISCOVERY_BATCH_SIZE: "${ACCOUNT_DISCOVERY_BATCH_SIZE:-50}"
+      MONGO_URI: "mongodb://${MONGO_USERNAME:-admin}:${MONGO_PASSWORD:-audit_secure_password}@host.docker.internal:27017/${MONGO_DATABASE:-audit_logs}?authSource=admin"
+      AUDIT_LOG_BUFFER_SIZE: "${AUDIT_LOG_BUFFER_SIZE:-100}"
+      AUDIT_LOG_FLUSH_INTERVAL: "${AUDIT_LOG_FLUSH_INTERVAL:-5000}"
+      DISABLE_RATE_LIMIT: "true"
+      ENABLE_BACKGROUND_JOBS: "true"
+    command: ["npx", "tsx", "scripts/start-worker.ts"]
+
+networks:
+  service_manager_local_network:

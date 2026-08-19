@@ -1,0 +1,12 @@
+model Permission {
+  id          Int      @id @default(autoincrement())
+  resource    String   @db.Text // "mobile_users", "transactions", "admin_users", "checkbook_requests", etc.
+  action      String   @db.Text // "read", "create", "update", "delete", "approve", "export"
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  roles RolePermission[]
+
+  @@unique([resource, action])
+  @@map("permissions")
+}

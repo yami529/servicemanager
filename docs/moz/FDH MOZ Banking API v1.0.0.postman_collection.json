@@ -1,0 +1,3217 @@
+{
+  "info": {
+    "_postman_id": "f104513e-0aa9-4bc1-afe1-effed582da28",
+    "name": "FDH MOZ Banking API v1.0.0",
+    "description": "Combined Postman Collection for FDH Reference, OrderPayments, and Holdings (Arrangements) APIs. Generated from Swagger definitions.\n\nEnvironment Variables Required:\n- baseUrl: https://api.server.com/api/v1.0.0\n- credentials: <JWT or Basic token>\n- companyId: <Company ID>\n- deviceId: <Device ID>\n- userRole: <User Role>",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "7824185"
+  },
+  "item": [
+    {
+      "name": "📋 Reference",
+      "item": [
+        {
+          "name": "Get Account Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/accounts/accountDetails/:accountId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "accounts",
+                "accountDetails",
+                ":accountId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Details (by customerId)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/customers/details/:customerId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "customers",
+                "details",
+                ":customerId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "customerId",
+                  "value": "{{customerId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Payment Order Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/paymentOrders/status/:paymentOrderId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "paymentOrders",
+                "status",
+                ":paymentOrderId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "paymentSystemId",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "paymentOrderId",
+                  "value": "{{paymentOrderId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Account Statement",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/accounts/statement/:accountId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "accounts",
+                "statement",
+                ":accountId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "fromDate",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "toDate",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "transactionReference",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "period",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recent Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/accounts/transactions/:accountId/:noOfEntries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "accounts",
+                "transactions",
+                ":accountId",
+                ":noOfEntries"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                },
+                {
+                  "key": "noOfEntries",
+                  "value": "{{noOfEntries}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Loans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/customers/loans/loan/:customerId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "customers",
+                "loans",
+                "loan",
+                ":customerId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "customerId",
+                  "value": "{{customerId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Loan Arrangements",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/customers/arrangements/:customerId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "customers",
+                "arrangements",
+                ":customerId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "customerId",
+                  "value": "{{customerId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Standing Order (Single)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/payments/standingOrder/:accountId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "payments",
+                "standingOrder",
+                ":accountId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Standing Orders (List)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/payments/standingOrders/:accountId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "payments",
+                "standingOrders",
+                ":accountId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "debitCustomerId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "standingOrderId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "orderingCustomerId",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Card Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/cards/details/:accountId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "cards",
+                "details",
+                ":accountId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Detail (by arrangementId)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/customers/details/:arrangementId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "customers",
+                "details",
+                ":arrangementId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "arrangementId",
+                  "value": "{{arrangementId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Account Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/accounts/account/balance/:accountId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "accounts",
+                "account",
+                "balance",
+                ":accountId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "customerId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "productId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "currencyId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limitReferenceId",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Signature / Image",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/customers/images/Details/:accountId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "customers",
+                "images",
+                "Details",
+                ":accountId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Details (Full)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/customers/customers/details/:customerId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "customers",
+                "customers",
+                "details",
+                ":customerId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "customerId",
+                  "value": "{{customerId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Beneficiary Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/customers/beneficiary/details/:customerId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "customers",
+                "beneficiary",
+                "details",
+                ":customerId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "customerId",
+                  "value": "{{customerId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Debit Collections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/collections/collection/:accountId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "collections",
+                "collection",
+                ":accountId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Loan History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fdh-reference-container/api/v1.0.0/reference/customers/loans/activity/:arrangementId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-reference-container",
+                "api",
+                "v1.0.0",
+                "reference",
+                "customers",
+                "loans",
+                "activity",
+                ":arrangementId"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_start",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page_token",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disablePagination",
+                  "value": "",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "arrangementId",
+                  "value": "{{arrangementId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Read-only reference data: accounts, customers, transactions, standing orders, cards, beneficiaries, loans, collections."
+    },
+    {
+      "name": "💳 Order Payments",
+      "item": [
+        {
+          "name": "Create Funds Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"debitAccountNumber\": \"\",\n    \"debitCurrency\": \"\",\n    \"debitAmount\": \"\",\n    \"creditAccountNumber\": \"\",\n    \"creditAmount\": \"\",\n    \"creditCurrency\": \"\",\n    \"transactionType\": \"\",\n    \"debitValueDate\": \"\",\n    \"creditValueDate\": \"\",\n    \"paymentDetails\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/payments/fundsTransfer?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "payments",
+                "fundsTransfer"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Payment Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"paymentOrderProductId\": \"\",\n    \"debitAccountId\": \"\",\n    \"debitCurrency\": \"\",\n    \"debitValueDate\": \"\",\n    \"creditAccountId\": \"\",\n    \"orderingCustomerId\": \"\",\n    \"paymentCurrency\": \"\",\n    \"transactionAmount\": \"\",\n    \"executionDate\": \"\",\n    \"chargeBearer\": \"\",\n    \"beneficiaryId\": \"\",\n    \"beneficiaryAccountId\": \"\",\n    \"beneficiaryName\": \"\",\n    \"endToEndReference\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/payments/paymentOrder?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "payments",
+                "paymentOrder"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Standing Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"paymentMethod\": \"\",\n    \"currentFrequency\": \"\",\n    \"currentEndDate\": \"\",\n    \"counterPartyAccountId\": \"\",\n    \"beneficiaryAccountId\": \"\",\n    \"beneficiaryId\": \"\",\n    \"currencyId\": \"\",\n    \"amount\": \"\",\n    \"currentFrequencyDate\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/payments/standingorders/:standingOrderId?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "payments",
+                "standingorders",
+                ":standingOrderId"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "standingOrderId",
+                  "value": "{{standingOrderId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Payment Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"internalStatus\": \"\",\n    \"cancellationReason\": \"\",\n    \"remarks\": \"\",\n    \"initiator\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/payments/paymentOrder/cancel/:id?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "payments",
+                "paymentOrder",
+                "cancel",
+                ":id"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Debit Collection Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"currentState\": \"\",\n    \"cancellationReason\": \"\",\n    \"remark\": \"\",\n    \"initiator\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/payments/collections/cancel/:collectionOrderId?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "payments",
+                "collections",
+                "cancel",
+                ":collectionOrderId"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "collectionOrderId",
+                  "value": "{{collectionOrderId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Cheque Issue",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"chequeStatus\": \"\",\n    \"issueDate\": \"\",\n    \"numberIssued\": \"\",\n    \"stockRegister\": \"\",\n    \"seriesId\": \"\",\n    \"chequeNumberStart\": \"\",\n    \"currencyId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/payments/chequeIssues/:chequeIssueId?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "payments",
+                "chequeIssues",
+                ":chequeIssueId"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "chequeIssueId",
+                  "value": "{{chequeIssueId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Bulk Master Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"displayName\": \"\",\n    \"bulkTypeId\": \"\",\n    \"creditOrDebitPayment\": \"\",\n    \"singleOrmultiplePayments\": \"\",\n    \"transferMode\": \"\",\n    \"processingDate\": \"\",\n    \"paymentValueDate\": \"\",\n    \"accountId\": \"\",\n    \"currencyId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/payments/fundsTransfer/master/uploads?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "payments",
+                "fundsTransfer",
+                "master",
+                "uploads"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Bulk Funds Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"debitAccountId\": \"\",\n    \"debitCurrencyId\": \"\",\n    \"debitAmount\": \"\",\n    \"creditAccountId\": \"\",\n    \"creditCurrencyId\": \"\",\n    \"creditAmount\": \"\",\n    \"processingDate\": \"\",\n    \"transactionType\": \"\",\n    \"beneficiaryAccountId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/payments/transfers/FundsTransfers?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "payments",
+                "transfers",
+                "FundsTransfers"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Bulk Master Payment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"displayName\": \"\",\n    \"bulkTypeId\": \"\",\n    \"creditOrDebitPayment\": \"\",\n    \"transferMode\": \"\",\n    \"processingDate\": \"\",\n    \"paymentValueDate\": \"\",\n    \"accountId\": \"\",\n    \"currencyId\": \"\",\n    \"status\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/fundsTransfer/master/uploads/update/:Id?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "fundsTransfer",
+                "master",
+                "uploads",
+                "update",
+                ":Id"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "Id",
+                  "value": "{{Id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Card Issue (Order)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"accountIds\": [],\n    \"cardNames\": [],\n    \"cardStatus\": \"\",\n    \"currencyId\": \"\",\n    \"issueDate\": \"\",\n    \"expiryDate\": \"\",\n    \"customerId\": \"\",\n    \"cardDisplayNumber\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/accounts/cards/:cardIssueId?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "accounts",
+                "cards",
+                ":cardIssueId"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "cardIssueId",
+                  "value": "{{cardIssueId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Beneficiary (Order)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"transactionType\": \"\",\n    \"customerId\": \"\",\n    \"beneficiaryAccountId\": \"\",\n    \"beneficiaryBIC\": \"\",\n    \"shortName\": \"\",\n    \"bankName\": \"\",\n    \"paymentCurrencyId\": \"\",\n    \"paymentCountry\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/beneficiaries/details/beneficiary?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "beneficiaries",
+                "details",
+                "beneficiary"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Initiate Loan Repayment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"accountType\": \"\",\n    \"debitAccountNumber\": \"\",\n    \"debitCurrency\": \"\",\n    \"debitValueDate\": \"\",\n    \"paymentCurrency\": \"\",\n    \"paymentAmount\": \"\",\n    \"paymentExecutionDate\": \"\",\n    \"creditAccount\": \"\",\n    \"chargeBearer\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/payments/loan/repayments?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "payments",
+                "loan",
+                "repayments"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Initiate Debit Collection Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"orderInitiationType\": \"\",\n    \"collectionProduct\": \"\",\n    \"CreditAccountNumber\": \"\",\n    \"creditAccountCurrency\": \"\",\n    \"paymentCurrency\": \"\",\n    \"paymentAmount\": \"\",\n    \"requestedCollectionDate\": \"\",\n    \"debitAccountNumber\": \"\",\n    \"chargeBearer\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/collections/collection/order/:Id?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "collections",
+                "collection",
+                "order",
+                ":Id"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "Id",
+                  "value": "{{Id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Debit Collection Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"orderInitiationType\": \"\",\n    \"collectionProduct\": \"\",\n    \"CreditAccountNumber\": \"\",\n    \"paymentCurrency\": \"\",\n    \"paymentAmount\": \"\",\n    \"currentState\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/collections/collection/update/:accountId?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "collections",
+                "collection",
+                "update",
+                ":accountId"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "accountId",
+                  "value": "{{accountId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Beneficiary",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/beneficiary/:beneficiaryId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "beneficiary",
+                ":beneficiaryId"
+              ],
+              "variable": [
+                {
+                  "key": "beneficiaryId",
+                  "value": "{{beneficiaryId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Beneficiary",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"transactionType\": \"\",\n    \"customerId\": \"\",\n    \"beneficiaryAccountId\": \"\",\n    \"shortName\": \"\",\n    \"bankName\": \"\",\n    \"paymentCurrencyId\": \"\",\n    \"paymentCountry\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-order-container/api/v1.0.0/order/beneficiaries/beneficiary/update/:beneficiaryId?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-order-container",
+                "api",
+                "v1.0.0",
+                "order",
+                "beneficiaries",
+                "beneficiary",
+                "update",
+                ":beneficiaryId"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "beneficiaryId",
+                  "value": "{{beneficiaryId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Payment operations: funds transfers, payment orders, standing orders, cheque issues, bulk payments, collections, beneficiaries, loan repayments."
+    },
+    {
+      "name": "🏦 Holdings (Arrangements)",
+      "item": [
+        {
+          "name": "Create Current Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"parties\": [],\n    \"activityId\": \"\",\n    \"effectiveDate\": \"\",\n    \"productId\": \"\",\n    \"currencyId\": \"\",\n    \"simulationId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/product/products/currentAccount?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "product",
+                "products",
+                "currentAccount"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Term Deposit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"parties\": [],\n    \"activityId\": \"\",\n    \"effectiveDate\": \"\",\n    \"productId\": \"\",\n    \"currencyId\": \"\",\n    \"simulationId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/product/products/termDeposits/termDeposit?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "product",
+                "products",
+                "termDeposits",
+                "termDeposit"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Individual LCY Term Deposit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"parties\": [],\n    \"activityId\": \"\",\n    \"effectiveDate\": \"\",\n    \"productId\": \"\",\n    \"currencyId\": \"\",\n    \"simulationId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/product/products/termDeposits?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "product",
+                "products",
+                "termDeposits"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Staff Loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"parties\": [],\n    \"activityId\": \"\",\n    \"effectiveDate\": \"\",\n    \"productId\": \"\",\n    \"currencyId\": \"\",\n    \"simulationId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/product/products/loans/staff/loan?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "product",
+                "products",
+                "loans",
+                "staff",
+                "loan"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Personal Loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"parties\": [],\n    \"activityId\": \"\",\n    \"effectiveDate\": \"\",\n    \"productId\": \"\",\n    \"currencyId\": \"\",\n    \"simulationId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/product/products/personalLoan/loan?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "product",
+                "products",
+                "personalLoan",
+                "loan"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Simulate Staff Loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"parties\": [],\n    \"activityId\": \"\",\n    \"effectiveDate\": \"\",\n    \"productId\": \"\",\n    \"currencyId\": \"\",\n    \"simulationId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/product/products/loans/staff/Loan/simulations?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "product",
+                "products",
+                "loans",
+                "staff",
+                "Loan",
+                "simulations"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Simulate Personal Loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"parties\": [],\n    \"activityId\": \"\",\n    \"effectiveDate\": \"\",\n    \"productId\": \"\",\n    \"currencyId\": \"\",\n    \"simulationId\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/product/products/loans/personalLoan/simulations?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "product",
+                "products",
+                "loans",
+                "personalLoan",
+                "simulations"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"mnemonic\": \"\",\n    \"sectorId\": \"\",\n    \"shortName\": \"\",\n    \"customerName\": \"\",\n    \"language\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/party/customers/customers?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "party",
+                "customers",
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Card Issue (Holdings)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"accountIds\": [],\n    \"cardNames\": [],\n    \"cardStatus\": \"\",\n    \"currencyId\": \"\",\n    \"issueDate\": \"\",\n    \"expiryDate\": \"\",\n    \"customerId\": \"\",\n    \"cardDisplayNumber\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/party/accounts/cards/:cardIssueId?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "party",
+                "accounts",
+                "cards",
+                ":cardIssueId"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "cardIssueId",
+                  "value": "{{cardIssueId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Beneficiary (Holdings)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "credentials",
+                "value": "{{credentials}}",
+                "type": "text"
+              },
+              {
+                "key": "companyId",
+                "value": "{{companyId}}",
+                "type": "text"
+              },
+              {
+                "key": "deviceId",
+                "value": "{{deviceId}}",
+                "type": "text"
+              },
+              {
+                "key": "userRole",
+                "value": "{{userRole}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"header\": {\n    \"audit\": {\n      \"versionNumber\": \"\"\n    }\n  },\n  \"body\": {\n    \"transactionType\": \"\",\n    \"customerId\": \"\",\n    \"beneficiaryAccountId\": \"\",\n    \"shortName\": \"\",\n    \"bankName\": \"\",\n    \"paymentCurrencyId\": \"\",\n    \"paymentCountry\": \"\",\n    \"extensions\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fdh-holdings-container/api/v1.0.0/party/beneficiaries/details/beneficiary?validate_only=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fdh-holdings-container",
+                "api",
+                "v1.0.0",
+                "party",
+                "beneficiaries",
+                "details",
+                "beneficiary"
+              ],
+              "query": [
+                {
+                  "key": "validate_only",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Product & party management: current accounts, term deposits, staff/personal loans, simulations, customers, cards, beneficiaries."
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "credentials",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{credentials}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://88.99.26.15:9090"
+    },
+    {
+      "key": "credentials",
+      "value": ""
+    },
+    {
+      "key": "companyId",
+      "value": ""
+    },
+    {
+      "key": "deviceId",
+      "value": ""
+    },
+    {
+      "key": "userRole",
+      "value": ""
+    },
+    {
+      "key": "accountId",
+      "value": "10000629"
+    },
+    {
+      "key": "arrangementId",
+      "value": "AA"
+    },
+    {
+      "key": "customerId",
+      "value": "310832"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+model ScheduledPayment {
+  id           String                  @id @default(cuid())
+  mobileUserId Int                     @map("mobile_user_id")
+  
+  paymentType  TransactionType         @map("payment_type")
+  name         String                  // User-defined name, e.g., "Pay John"
+  
+  // Transfer fields (when paymentType = TRANSFER)
+  transferType      TransferType?      @map("transfer_type")
+  fromAccountNumber String?            @map("from_account_number") @db.VarChar(50)
+  toAccountNumber   String?            @map("to_account_number") @db.VarChar(50)
+  bankCode          String?            @map("bank_code") @db.VarChar(50)
+  bankName          String?            @map("bank_name")
+  
+  // Bill payment fields (when paymentType = BILL_PAYMENT)
+  billerType          String?          @map("biller_type")
+  billerAccountNumber String?          @map("biller_account_number") @db.VarChar(50)
+  
+  // Common fields
+  amount      Decimal                  @db.Decimal(19, 4)
+  currency    String                   @default("MWK") @db.VarChar(3)
+  description String?
+  
+  // Scheduling
+  scheduledFor DateTime                @map("scheduled_for")
+  executedAt   DateTime?               @map("executed_at")
+  
+  // Status tracking
+  status        ScheduledPaymentStatus @default(PENDING)
+  transactionId String?                @map("transaction_id")
+  errorMessage  String?                @map("error_message")
+  
+  createdAt DateTime                   @default(now()) @map("created_at")
+  updatedAt DateTime                   @updatedAt @map("updated_at")
+  
+  // Relations
+  mobileUser MobileUser               @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+  
+  @@index([mobileUserId])
+  @@index([status, scheduledFor])
+  @@map("scheduled_payments")
+}

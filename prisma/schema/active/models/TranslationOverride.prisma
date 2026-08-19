@@ -1,0 +1,11 @@
+model TranslationOverride {
+  id        String   @id @default(cuid())
+  key       String
+  locale    String
+  value     String
+  isSystem  Boolean  @default(false) @map("is_system")
+  updatedAt DateTime @updatedAt
+
+  @@unique([key, locale])
+  @@map("translation_overrides")
+}

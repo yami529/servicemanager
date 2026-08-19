@@ -1,0 +1,7 @@
+enum BillerEndpointType {
+  LOOKUP
+  PAYMENT
+  VALIDATION
+  STATEMENT
+  OTHER
+}

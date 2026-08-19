@@ -1,0 +1,19 @@
+model ExchangeRate {
+  id                String   @id @default(cuid())
+  currency          String   @unique @db.VarChar(3) // The foreign currency (e.g., USD, EUR)
+  name              String   @db.Text // Full name (e.g., United States Dollar)
+  buying            Decimal  @db.Decimal(19, 6)
+  selling           Decimal  @db.Decimal(19, 6)
+  smallNoteBuying   Decimal  @map("small_note_buying") @db.Decimal(19, 6)
+  smallNoteSelling  Decimal  @map("small_note_selling") @db.Decimal(19, 6)
+  
+  isActive          Boolean  @default(true) @map("is_active")
+  effectiveDate     DateTime @default(now()) @map("effective_date")
+  
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@index([currency])
+  @@index([isActive])
+  @@map("exchange_rates")
+}

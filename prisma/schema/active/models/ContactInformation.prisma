@@ -1,0 +1,10 @@
+model ContactInformation {
+  id             Int      @id @default(autoincrement())
+  supportPhone   String   @map("support_phone") @db.Text
+  supportEmail   String   @map("support_email") @db.Text
+  whatsappNumber String?  @map("whatsapp_number") @db.Text
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  updatedBy      Int?     @map("updated_by")
+
+  @@map("contact_information")
+}

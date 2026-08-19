@@ -1,0 +1,10 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install OpenSSL for Prisma and postgresql-client for backups
+RUN apk add --no-cache openssl postgresql-client
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev"]

@@ -1,0 +1,7 @@
+enum TriggerTiming {
+  BEFORE_STEP
+  AFTER_STEP
+  ON_NEXT
+  IMMEDIATE
+  BOTH
+}

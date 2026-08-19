@@ -1,0 +1,15 @@
+model TransactionTypeLimit {
+  id                   String               @id @default(cuid())
+  categoryId           String               @map("category_id")
+  transactionType      LimitTransactionType @map("transaction_type")
+  maxTransactionAmount Decimal @default(0) @map("max_transaction_amount") @db.Decimal(15, 2)
+  dailyLimit           Decimal @default(0) @map("daily_limit") @db.Decimal(15, 2)
+  weeklyLimit          Decimal @default(0) @map("weekly_limit") @db.Decimal(15, 2)
+  monthlyLimit         Decimal @default(0) @map("monthly_limit") @db.Decimal(15, 2)
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@unique([categoryId, transactionType])
+  @@index([categoryId, transactionType])
+  @@map("fdh_transaction_type_limits")
+}

@@ -1,0 +1,72 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage∂
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+prisma/migrations/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# documentation
+docs/api/
+
+# Docker volumes and data directories
+postgres_data/
+postgres_data_local/
+minio_data/
+minio_data_local/
+redis_data/
+redis_data_local/
+mssql_data/
+backups/
+*.log
+config/firebase-service-account.json
+test.txt
+.claude/settings.json
+mongo_data/
+.codebase/
+.superpowers/
+
+# vendor directory
+vendor/
+
+testsprite_tests/tmp/config.json
+
+# Playwright
+/playwright-report/
+/test-results/

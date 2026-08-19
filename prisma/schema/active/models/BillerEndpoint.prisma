@@ -1,0 +1,45 @@
+model BillerEndpoint {
+  id       String @id @default(cuid())
+  billerId String @map("biller_id")
+  biller   Biller @relation(fields: [billerId], references: [id], onDelete: Cascade)
+
+  name         String
+  endpointType BillerEndpointType @default(OTHER) @map("endpoint_type")
+  method       String             @default("POST") @db.VarChar(10)
+  path         String             @db.Text
+  description  String?            @db.Text
+
+  // Request config
+  contentType  String? @map("content_type") // e.g. "application/xml"
+  bodyTemplate String? @db.Text @map("body_template") // {placeholder} and {env:VAR} tokens
+  queryParams  Json?   @map("query_params") // static + runtime-resolved key-value pairs
+
+  // Response + auth handling
+  responseParserType String @default("JSON") @map("response_parser_type") // JSON | XML_GENERIC | XML_AIRTEL | SOAP_TNM
+
+  // Maps normalized field names to dot-paths in the raw response, e.g.
+  // {"accountName": "data.customer.name"}. Also carries the business-level
+  // success/failure check under reserved keys (see lib/services/response-normalization.ts):
+  // __successPath, __successValues, __errorMessagePath. Every biller endpoint
+  // we've inspected returns HTTP 200 even on a business failure, with the real
+  // pass/fail signal encoded in the body (e.g. {"response":{"status":"request
+  // failed","message":"..."}}) - this is checked unconditionally by
+  // executeEndpoint(), which treats a missing __successPath as a hard
+  // configuration error (fails loudly), not a silent fallback to HTTP-status-
+  // only checking. Kept inside this existing JSON column (rather than
+  // dedicated columns) so adding this check to a new endpoint never requires
+  // a schema migration.
+  responseMapping Json? @map("response_mapping")
+
+  reserveAmount Boolean @default(false) @map("reserve_amount")
+  isActive      Boolean @default(true) @map("is_active")
+  encodePath    Boolean @default(false) @map("encode_path")
+
+  providers Provider[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([billerId, endpointType])
+  @@map("biller_endpoints")
+}

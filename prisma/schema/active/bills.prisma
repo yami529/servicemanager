@@ -1,0 +1,9 @@
+model Bill {
+  id              String   @id @default(uuid())
+  name            String
+  slug            String   @unique
+  suspenseAccount String
+  baseUrl         String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

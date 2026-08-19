@@ -1,0 +1,27 @@
+model Provider {
+  id String @id @default(cuid())
+
+  region        String
+  mno           String
+  displayName   String  @map("display_name")
+  hasAirtimeApi Boolean @default(false) @map("has_airtime_api")
+
+  billerId String?         @map("biller_id")
+  biller   Biller?         @relation(fields: [billerId], references: [id])
+
+  postEndpointId String?         @map("post_endpoint_id")
+  postEndpoint   BillerEndpoint? @relation(fields: [postEndpointId], references: [id])
+
+  isActive  Boolean @default(true) @map("is_active")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  prefixes ProviderPrefix[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([region, mno])
+  @@index([region])
+  @@index([isActive])
+  @@map("providers")
+}

@@ -1,0 +1,18 @@
+model MerchantKYCFormSubmission {
+  id            Int      @id @default(autoincrement())
+  merchantKycId Int      @map("merchant_kyc_id")
+  formId        String   @map("form_id")
+  responses     Json
+  formUpdatedAt DateTime @map("form_updated_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  merchantKyc MerchantKYC @relation(fields: [merchantKycId], references: [id], onDelete: Cascade)
+  form        Form        @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@unique([merchantKycId, formId])
+  @@index([merchantKycId])
+  @@index([formId])
+  @@map("merchant_kyc_form_submissions")
+}

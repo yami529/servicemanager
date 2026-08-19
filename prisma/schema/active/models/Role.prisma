@@ -1,0 +1,17 @@
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.Text // "Super Admin", "Admin", "Viewer", "Customer Support"
+  description String?  @db.Text
+  // Keys from lib/dashboard/widget-catalog.ts DASHBOARD_WIDGETS; empty by
+  // default, no backward-compatible default-to-everything behavior.
+  enabledDashboardWidgets String[] @default([]) @map("enabled_dashboard_widgets")
+  isSystem    Boolean  @default(false) // System roles cannot be deleted
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  permissions RolePermission[]
+  users       AdminWebUser[]
+
+  @@map("roles")
+}

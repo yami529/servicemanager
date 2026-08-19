@@ -1,0 +1,42 @@
+model Subscription {
+  id           String               @id @default(cuid())
+  mobileUserId Int                  @map("mobile_user_id")
+  
+  // Payment details (same as ScheduledPayment)
+  paymentType       TransactionType @map("payment_type")
+  name              String
+  transferType      TransferType?   @map("transfer_type")
+  fromAccountNumber String?         @map("from_account_number") @db.VarChar(50)
+  toAccountNumber   String?         @map("to_account_number") @db.VarChar(50)
+  bankCode          String?         @map("bank_code") @db.VarChar(50)
+  bankName          String?         @map("bank_name")
+  billerType        String?         @map("biller_type")
+  billerAccountNumber String?       @map("biller_account_number") @db.VarChar(50)
+  amount            Decimal         @db.Decimal(19, 4)
+  currency          String          @default("MWK") @db.VarChar(3)
+  description       String?
+  
+  // Recurrence configuration
+  frequency         RecurrenceFrequency
+  startDate         DateTime        @map("start_date")
+  endDate           DateTime?       @map("end_date")  // null = indefinite
+  nextExecutionDate DateTime        @map("next_execution_date")
+  lastExecutedAt    DateTime?       @map("last_executed_at")
+  
+  // Status & tracking
+  status            SubscriptionStatus @default(ACTIVE)
+  executionCount    Int             @default(0) @map("execution_count")
+  failureCount      Int             @default(0) @map("failure_count")
+  maxFailures       Int             @default(3) @map("max_failures")
+  
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  
+  // Relations
+  mobileUser        MobileUser      @relation(fields: [mobileUserId], references: [id], onDelete: Cascade)
+  executions        SubscriptionExecution[]
+  
+  @@index([mobileUserId])
+  @@index([status, nextExecutionDate])
+  @@map("subscriptions")
+}

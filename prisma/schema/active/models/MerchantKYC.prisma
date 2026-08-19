@@ -1,0 +1,20 @@
+model MerchantKYC {
+  id         Int    @id @default(autoincrement())
+  merchantId String @unique @map("merchant_id")
+
+  idNumber           String?   @map("id_number") @db.Text
+  dateOfRegistration DateTime? @map("date_of_registration") @db.Date
+  idImage            String?   @map("id_image") @db.Text
+
+  kycComplete   Boolean   @default(false) @map("kyc_complete")
+  kycVerifiedAt DateTime? @map("kyc_verified_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  merchant        Merchant                    @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  formSubmissions MerchantKYCFormSubmission[]
+
+  @@index([merchantId])
+  @@map("merchant_kyc")
+}
