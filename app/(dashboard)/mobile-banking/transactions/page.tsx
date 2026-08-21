@@ -300,44 +300,54 @@ export default function MobileBankingTransactionsPage() {
   };
 
 const handleExportExcel = () => {
-  console.log("EXPORT EXCEL CLICKED");
-  console.log("Rows:", rows);
+  console.log("EXPORT BUTTON CLICKED");
+  console.log("ROWS:", rows);
+  console.log("ROW COUNT:", rows?.length);
 
-  if (!rows.length) {
+  if (!rows || rows.length === 0) {
     toast.error("There are no transactions to export.");
     return;
   }
 
+  try {
+    const exportData = rows.map((row) => ({
+      "Transaction ID": row.id ?? "",
+      "Reference": row.reference ?? "",
+      "Description": row.description ?? "",
+      "Status": row.status ?? "",
+      "Type": row.type ?? "",
+      "Transaction Type": getTransferTypeLabel(row.transferType),
+      "From Account": row.fromAccountNumber ?? "",
+      "To Account": row.toAccountNumber ?? "",
+      "Amount": Number(row.amount) || 0,
+      "Currency": row.currency ?? "",
+      "Date": row.createdAt
+        ? new Date(row.createdAt).toLocaleString()
+        : "",
+    }));
 
-  const exportData = rows.map((row) => ({
-    "Transaction ID": row.id,
-    "Reference": row.reference,
-    "Description": row.description || "-",
-    "Status": row.status,
-    "Type": row.type,
-    "Transaction Type": getTransferTypeLabel(row.transferType),
-    "From Account": row.fromAccountNumber || "-",
-    "To Account": row.toAccountNumber || "-",
-    "Amount": Number(row.amount),
-    "Currency": row.currency,
-    "Date": new Date(row.createdAt).toLocaleString(),
-  }));
+    console.log("EXPORT DATA:", exportData);
 
-  const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
 
-  const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      "Transactions"
+    );
 
-  XLSX.utils.book_append_sheet(
-    workbook,
-    worksheet,
-    "Transactions"
-  );
+    XLSX.writeFile(
+      workbook,
+      `transactions_${dateFrom || "all"}_to_${dateTo || "all"}.xlsx`
+    );
 
-  const filename = `transactions_${dateFrom}_to_${dateTo}.xlsx`;
-
-  XLSX.writeFile(workbook, filename);
-
-  toast.success("Transactions exported successfully.");
+    console.log("EXPORT COMPLETED");
+    toast.success("Transactions exported successfully.");
+  } catch (error) {
+    console.error("EXPORT ERROR:", error);
+    toast.error("Failed to export transactions.");
+  }
 };
   return (
     <>
@@ -345,28 +355,34 @@ const handleExportExcel = () => {
       title={translate("sidebar.transactions")}
      controls={
   <div className="flex items-center gap-2">
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={handleExportExcel}
-      disabled={!rows.length}
-    >
-      Export Excel
-    </Button>
 
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={handleRefresh}
-      disabled={isRefreshing}
-    >
-      <RefreshCw
-        className={`mr-2 h-4 w-4 ${
-          isRefreshing ? "animate-spin" : ""
-        }`}
-      />
-      {translate("common.actions.refresh")}
-    </Button>
+<div className="flex items-center gap-2">
+  <Button
+    type="button"
+    variant="outline"
+    size="sm"
+    onClick={() => {
+      console.log("EXPORT EXCEL BUTTON CLICKED");
+      handleExportExcel();
+    }}
+  >
+    Export Excel
+  </Button>
+
+  <Button
+    variant="outline"
+    size="sm"
+    onClick={handleRefresh}
+    disabled={isRefreshing}
+  >
+    <RefreshCw
+      className={`mr-2 h-4 w-4 ${
+        isRefreshing ? "animate-spin" : ""
+      }`}
+    />
+    {translate("common.actions.refresh")}
+  </Button>
+</div>
   </div>
 }
       error={error ? `${translate("common.state.error")}: ${error.message}` : undefined}
